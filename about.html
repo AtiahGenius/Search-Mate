@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About SearchMate — Accommodation Discovery Platform</title>
+  <meta name="description" content="Learn about SearchMate's mission to digitize the accommodation search process in Doryumu Enclave, Ghana. Meet our team, view our values, and get in touch.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      transition: all var(--duration) var(--ease);
+    }
+    .faq-header {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    .faq-content {
+      padding: 0 1.5rem;
+      max-height: 0;
+      overflow: hidden;
+      color: var(--text-secondary);
+      transition: all var(--duration) var(--ease);
+      line-height: 1.7;
+    }
+    .faq-item.active {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .faq-item.active .faq-content {
+      padding: 0 1.5rem 1.5rem;
+      max-height: 200px;
+    }
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+    .faq-icon {
+      transition: transform var(--duration) var(--ease);
+      font-size: .875rem;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <!-- PAGE HERO -->
+  <section class="section-sm" style="background: linear-gradient(135deg, var(--primary-muted) 0%, rgba(16,185,129,0.05) 100%); border-bottom: 1px solid var(--border);">
+    <div class="container text-center">
+      <div style="font-size: .875rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: .5rem;">Our Story</div>
+      <h1 class="mb-2">About SearchMate</h1>
+      <div class="flex-center gap-xs text-sm text-muted">
+        <a href="index.html" style="color:var(--text-secondary);">Home</a>
+        <i class="fas fa-chevron-right text-xs"></i>
+        <span>About Us</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION & STORY -->
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2 gap align-center">
+        <div>
+          <h2 class="mb-3">Digitizing Enclave Housing</h2>
+          <p class="mb-3 text-secondary">
+            SearchMate was founded to solve a critical issue in Doryumu Enclave: the friction, inefficiency, and lack of transparency in finding local long-term accommodations. Traditionally, tenants had to walk around for hours seeking "room available" signs or rely on unverified middlemen.
+          </p>
+          <p class="mb-3 text-secondary">
+            Our platform provides a central, digital marketplace where landlords can list verified rooms, apartments, and hostels, and tenants can search, filter, and inquire securely.
+          </p>
+          <div class="flex gap mb-3" style="border-left: 3px solid var(--primary); padding-left: 1.25rem;">
+            <div>
+              <h4 style="color:var(--primary); margin-bottom:.25rem;">Our Mission</h4>
+              <p class="text-sm text-muted">To empower the Doryumu community with accessible, transparent, and seamless property discovery.</p>
+            </div>
+            <div>
+              <h4 style="color:var(--secondary); margin-bottom:.25rem;">Our Vision</h4>
+              <p class="text-sm text-muted">To become the standard for local real estate digitization and community-first housing across Ghana.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img src="https://images.unsplash.com/photo-1590001155093-a3c66ab0c3ff?auto=format&fit=crop&w=800&q=80" alt="Ghana Architecture & Community" style="width:100%; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); object-fit:cover; height:400px;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="section" style="background: var(--bg-subtle);">
+    <div class="container text-center">
+      <h2 class="mb-2">Our Core Values</h2>
+      <p class="text-muted mb-5">The principles that guide our platform development and community relations</p>
+      
+      <div class="grid grid-4 gap">
+        <div class="card p-4 text-center">
+          <div style="font-size:2rem; color:var(--primary); margin-bottom:1rem;"><i class="fas fa-eye"></i></div>
+          <h4 class="mb-2">Transparency</h4>
+          <p class="text-sm text-muted">Clear pricing, real availability statuses, and verified reviews to eliminate hidden surprises.</p>
+        </div>
+        <div class="card p-4 text-center">
+          <div style="font-size:2rem; color:var(--secondary); margin-bottom:1rem;"><i class="fas fa-users"></i></div>
+          <h4 class="mb-2">Community</h4>
+          <p class="text-sm text-muted">Tailored specifically for Doryumu Enclave residents, supporting local landlords and housing needs.</p>
+        </div>
+        <div class="card p-4 text-center">
+          <div style="font-size:2rem; color:var(--accent); margin-bottom:1rem;"><i class="fas fa-lightbulb"></i></div>
+          <h4 class="mb-2">Innovation</h4>
+          <p class="text-sm text-muted">Replacing manual searching processes with smart filtering, real-time metrics, and instant message routing.</p>
+        </div>
+        <div class="card p-4 text-center">
+          <div style="font-size:2rem; color:var(--info); margin-bottom:1rem;"><i class="fas fa-universal-access"></i></div>
+          <h4 class="mb-2">Accessibility</h4>
+          <p class="text-sm text-muted">A lightweight design that loads quickly on all devices, ensuring everyone has equal access to housing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="section">
+    <div class="container text-center">
+      <h2 class="mb-2">Meet Our Leadership Team</h2>
+      <p class="text-muted mb-5">Driven by a passion for technology and community enablement</p>
+      
+      <div class="grid grid-3 gap">
+        <div class="card p-4 text-center">
+          <div class="user-avatar" style="width:80px; height:80px; font-size:1.75rem; margin:0 auto 1.25rem; background:linear-gradient(135deg, var(--primary), #818cf8);">EO</div>
+          <h4 class="mb-1">Emmanuel Osei</h4>
+          <div class="text-sm text-primary font-semibold mb-3">CEO & Platform Lead</div>
+          <p class="text-sm text-muted">Oversees platform strategy and developer relations to ensure SearchMate serves the community effectively.</p>
+        </div>
+        <div class="card p-4 text-center">
+          <div class="user-avatar" style="width:80px; height:80px; font-size:1.75rem; margin:0 auto 1.25rem; background:linear-gradient(135deg, var(--secondary), #34d399);">AB</div>
+          <h4 class="mb-1">Akosua Brew</h4>
+          <div class="text-sm text-primary font-semibold mb-3">Chief Technology Officer</div>
+          <p class="text-sm text-muted">Leads platform security, relational database configurations, and responsive UI optimization.</p>
+        </div>
+        <div class="card p-4 text-center">
+          <div class="user-avatar" style="width:80px; height:80px; font-size:1.75rem; margin:0 auto 1.25rem; background:linear-gradient(135deg, var(--accent), #f43f5e);">KA</div>
+          <h4 class="mb-1">Kwabena Addo</h4>
+          <div class="text-sm text-primary font-semibold mb-3">Chief Operating Officer</div>
+          <p class="text-sm text-muted">Handles landlord verification audits, operations, and localized support workflows in Doryumu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="section" id="faq" style="background: var(--bg-subtle);">
+    <div class="container" style="max-width:800px;">
+      <div class="text-center mb-5">
+        <h2>Frequently Asked Questions</h2>
+        <p class="text-muted">Quick answers to common questions about the platform</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-header" onclick="toggleFaq(this)">
+            <span>How do I register as a tenant?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-content">
+            <p>Click on the "Get Started" or "Sign In" buttons at the top of the page, choose the "I'm a Tenant" role, fill in your details, and create your account. You can then instantly start saving properties and submitting inquiries.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header" onclick="toggleFaq(this)">
+            <span>How do I list my property?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-content">
+            <p>Register as a Landlord on our signup page. Once logged in, go to your Landlord Dashboard and click "Add New Property". Fill in the listing details, amenities, and insert up to 5 image URLs.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header" onclick="toggleFaq(this)">
+            <span>Is there a fee to use SearchMate?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-content">
+            <p>Searching for properties and submitting inquiries is completely free for tenants. Listing properties is currently free for verified landlords in Doryumu Enclave.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header" onclick="toggleFaq(this)">
+            <span>How are landlords verified?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-content">
+            <p>Platform administrators review landlord registration requests, company names, and conduct local spot checks in Doryumu Enclave. Verified landlords display a blue checkmark badge on their profile card.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header" onclick="toggleFaq(this)">
+            <span>Can I save properties for later?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-content">
+            <p>Yes, logged-in tenants can click the heart icon on any property card to save it. You can access all saved listings from your dashboard or via the "Saved" link in the navigation bar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section" id="contact">
+    <div class="container" style="max-width:720px;">
+      <div class="text-center mb-5">
+        <h2>Get in Touch</h2>
+        <p class="text-muted">Have suggestions or need assistance? Send us a message.</p>
+      </div>
+
+      <div class="card p-4">
+        <form id="contact-form" onsubmit="handleContact(event)">
+          <div class="grid grid-2 gap mb-3">
+            <div class="form-group">
+              <label for="contact-name" class="form-label">Full Name</label>
+              <input type="text" id="contact-name" class="form-control" placeholder="Emmanuel Mensah" required>
+            </div>
+            <div class="form-group">
+              <label for="contact-email" class="form-label">Email Address</label>
+              <input type="email" id="contact-email" class="form-control" placeholder="emmanuel@email.com" required>
+            </div>
+          </div>
+          <div class="form-group mb-3">
+            <label for="contact-subject" class="form-label">Subject</label>
+            <input type="text" id="contact-subject" class="form-control" placeholder="How can we help you?" required>
+          </div>
+          <div class="form-group mb-4">
+            <label for="contact-message" class="form-label">Message</label>
+            <textarea id="contact-message" class="form-control" rows="5" placeholder="Write your message details here..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY POLICY & TERMS -->
+  <section class="section-sm" style="background:var(--bg-subtle); border-top:1px solid var(--border);" id="privacy">
+    <div class="container" style="max-width:800px; font-size:.875rem;">
+      <h3 class="mb-2">Privacy Policy</h3>
+      <p class="text-muted mb-4">
+        SearchMate respects your privacy. We collect personal details like email and phone numbers solely to enable communication between tenants and landlords. We do not sell or lease your personal information to third parties. All search histories are stored locally or in session states and are only visible to the respective user.
+      </p>
+      <h3 class="mb-2" id="terms">Terms of Use</h3>
+      <p class="text-muted">
+        By accessing this platform, you agree to post only true, accurate, and available accommodations if you are a landlord. Tenants agree to contact landlords for legitimate property discovery purposes only. Fraudulent listings, abuse, or spamming will lead to immediate account termination by platform administrators.
+      </p>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('about.html');
+  renderFooter();
+
+  function toggleFaq(header) {
+    const item = header.closest('.faq-item');
+    const isActive = item.classList.contains('active');
+    
+    // Close other FAQs
+    document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+    
+    if (!isActive) {
+      item.classList.add('active');
+    }
+  }
+
+  function handleContact(e) {
+    e.preventDefault();
+    const name = document.getElementById('contact-name').value.trim();
+    const email = document.getElementById('contact-email').value.trim();
+    const subject = document.getElementById('contact-subject').value.trim();
+    const message = document.getElementById('contact-message').value.trim();
+
+    if (!name || !email || !subject || !message) {
+      showToast('Error', 'Please fill in all the contact form fields.', 'error');
+      return;
+    }
+
+    try {
+      const user = Auth.currentUser();
+      const userId = user ? user.id : 'GUEST';
+      DB.logActivity(userId, 'CONTACT_FORM', `Contact form submitted by ${name} (${email}): ${subject}`);
+      showToast('Message Sent!', 'Thank you. We have received your inquiry and will reply shortly.', 'success');
+      document.getElementById('contact-form').reset();
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  }
+</script>
+</body>
+</html>

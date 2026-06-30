@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: .95rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all var(--duration) var(--ease);
+      margin-bottom: .25rem;
+    }
+    .sidebar-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .sidebar-link.active {
+      background: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-title {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 1.5rem 0 .5rem 1rem;
+    }
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 1200px) {
+      .grid-6 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .grid-6 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .month-chart {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+    }
+    .bar-group-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5rem;
+      height: 200px;
+      padding-top: 1rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: .5rem;
+    }
+    .bar-group {
+      flex: 1;
+      display: flex;
+      height: 100%;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+    }
+    .grp-bar {
+      width: 24px;
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+      min-height: 4px;
+      position: relative;
+      transition: height var(--duration) var(--ease);
+    }
+    .grp-bar.users-bar {
+      background: linear-gradient(to top, var(--primary) 0%, #60a5fa 100%);
+    }
+    .grp-bar.listings-bar {
+      background: linear-gradient(to top, var(--secondary-dark) 0%, #34d399 100%);
+    }
+    .grp-tooltip {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      font-size: .65rem;
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration) var(--ease);
+      z-index: 10;
+    }
+    .grp-bar:hover .grp-tooltip {
+      opacity: 1;
+    }
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      position: relative;
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--border);
+      margin-left: .5rem;
+    }
+    .timeline-item {
+      position: relative;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -31px;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .55rem;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div class="user-avatar" style="width:64px; height:64px; font-size:1.25rem; margin:0 auto .75rem;" id="sidebar-avatar">A</div>
+            <strong id="sidebar-name">Guest Admin</strong>
+            <div class="mt-1">
+              <span class="badge badge-primary"><i class="fas fa-shield-halved"></i> Administrator</span>
+            </div>
+          </div>
+          <div class="sidebar-title">Audit Center</div>
+          <a href="admin-dashboard.html" class="sidebar-link active"><i class="fas fa-gauge-high"></i> Platform Stats</a>
+          <a href="manage-users.html" class="sidebar-link"><i class="fas fa-users-gear"></i> Manage Users</a>
+          <a href="properties.html" class="sidebar-link"><i class="fas fa-house-circle-check"></i> Listings Audit</a>
+          <a href="reports.html" class="sidebar-link"><i class="fas fa-chart-pie"></i> Reports</a>
+          <div class="sidebar-title">Settings</div>
+          <a href="profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> My Profile</a>
+          <button class="sidebar-link w-full text-left" onclick="Auth.logout(); window.location.href='index.html';" style="background:none; border:none; cursor:pointer;"><i class="fas fa-sign-out-alt text-danger"></i> Sign Out</button>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div id="dash-main">
+          <!-- GREETING -->
+          <div class="flex-between mb-4">
+            <div>
+              <h2>Platform Administration</h2>
+              <p class="text-muted" id="current-date-lbl"></p>
+            </div>
+          </div>
+
+          <!-- STATS GRID -->
+          <div class="grid-6 gap mb-4">
+            <div class="card p-3 text-center" style="border-top: 3px solid var(--primary);">
+              <div class="text-xs text-muted">Total Users</div>
+              <h2 id="m-users" style="color:var(--primary); margin:.25rem 0;">0</h2>
+            </div>
+            <div class="card p-3 text-center" style="border-top: 3px solid var(--info);">
+              <div class="text-xs text-muted">Total Tenants</div>
+              <h2 id="m-tenants" style="color:var(--info); margin:.25rem 0;">0</h2>
+            </div>
+            <div class="card p-3 text-center" style="border-top: 3px solid var(--secondary);">
+              <div class="text-xs text-muted">Landlords</div>
+              <h2 id="m-landlords" style="color:var(--secondary-dark); margin:.25rem 0;">0</h2>
+            </div>
+            <div class="card p-3 text-center" style="border-top: 3px solid var(--accent);">
+              <div class="text-xs text-muted">Listings</div>
+              <h2 id="m-properties" style="color:var(--accent-dark); margin:.25rem 0;">0</h2>
+            </div>
+            <div class="card p-3 text-center" style="border-top: 3px solid #06b6d4;">
+              <div class="text-xs text-muted">Total Inquiries</div>
+              <h2 id="m-inquiries" style="color:#0891b2; margin:.25rem 0;">0</h2>
+            </div>
+            <div class="card p-3 text-center" style="border-top: 3px solid var(--danger);">
+              <div class="text-xs text-muted">Occupancy Rate</div>
+              <h2 id="m-occupancy" style="color:var(--danger); margin:.25rem 0;">0%</h2>
+            </div>
+          </div>
+
+          <!-- COMPARATIVE BAR CHART -->
+          <div class="month-chart">
+            <div class="flex-between align-center mb-3">
+              <div>
+                <h3 style="margin:0;">Platform Growth (Jan - Jun 2026)</h3>
+                <span class="text-muted text-xs">Comparison between registered users and listed properties</span>
+              </div>
+              <div class="flex gap" style="font-size:.8rem;">
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--primary);display:inline-block;border-radius:2px;"></span> New Users</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--secondary-dark);display:inline-block;border-radius:2px;"></span> New Listings</span>
+              </div>
+            </div>
+            <div class="bar-group-container" id="bar-chart-container">
+              <!-- Jan-Jun bar groups -->
+            </div>
+          </div>
+
+          <div class="grid grid-2 gap mb-4" style="grid-template-columns: 1fr 1.2fr; gap:1.5rem;">
+            <!-- RECENT ACTIVITY LOGS -->
+            <div class="card p-4">
+              <h3 class="mb-4">System Activity Feed</h3>
+              <div class="timeline" id="timeline-area">
+                <!-- Timeline events -->
+              </div>
+            </div>
+
+            <!-- AUDIT LISTS -->
+            <div>
+              <!-- Recent Users -->
+              <div class="card p-4 mb-4">
+                <div class="flex-between mb-3">
+                  <h3 style="margin:0;">Recent Users</h3>
+                  <a href="manage-users.html" style="font-size:.8rem; font-weight:600; color:var(--primary);">Manage</a>
+                </div>
+                <table class="w-full text-left" style="font-size:.85rem; border-collapse:collapse;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border); background:var(--bg-subtle);">
+                      <th class="p-2">Name</th>
+                      <th class="p-2">Role</th>
+                      <th class="p-2">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Recent Inquiries -->
+              <div class="card p-4">
+                <h3 class="mb-3">Recent Platform Inquiries</h3>
+                <table class="w-full text-left" style="font-size:.85rem; border-collapse:collapse;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border); background:var(--bg-subtle);">
+                      <th class="p-2">Property</th>
+                      <th class="p-2">Status</th>
+                      <th class="p-2">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inquiries-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('admin-dashboard.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'ADMIN') { window.location.href = 'index.html'; }
+
+  const admin = Auth.currentUser();
+
+  // Sidebar info
+  document.getElementById('sidebar-avatar').innerText = Auth.getInitials();
+  document.getElementById('sidebar-name').innerText = Auth.getFullName();
+  document.getElementById('current-date-lbl').innerText = formatDate(new Date(), true);
+
+  // Stats
+  const stats = DB.getStats();
+  document.getElementById('m-users').innerText = stats.totalUsers;
+  document.getElementById('m-tenants').innerText = stats.totalTenants;
+  document.getElementById('m-landlords').innerText = stats.totalLandlords;
+  document.getElementById('m-properties').innerText = stats.totalProperties;
+  document.getElementById('m-inquiries').innerText = stats.totalInquiries;
+  document.getElementById('m-occupancy').innerText = stats.occupancyRate + '%';
+
+  // Render Growth Chart (Jan-Jun)
+  const growthData = [
+    { month: 'Jan', users: 3, listings: 2 },
+    { month: 'Feb', users: 5, listings: 4 },
+    { month: 'Mar', users: 8, listings: 6 },
+    { month: 'Apr', users: 12, listings: 7 },
+    { month: 'May', users: 15, listings: 8 },
+    { month: 'Jun', users: 18, listings: 10 }
+  ];
+  const maxVal = 20; // scale limit
+  document.getElementById('bar-chart-container').innerHTML = growthData.map(d => {
+    const userPct = (d.users / maxVal) * 100;
+    const listPct = (d.listings / maxVal) * 100;
+    return `
+      <div class="bar-group">
+        <div class="grp-bar users-bar" style="height:${userPct}%;">
+          <span class="grp-tooltip">${d.users} new users</span>
+        </div>
+        <div class="grp-bar listings-bar" style="height:${listPct}%;">
+          <span class="grp-tooltip">${d.listings} new listings</span>
+        </div>
+        <div class="bar-label">${d.month}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Timeline Activity Feed
+  const logs = DB.getActivityLogs(6);
+  const logIcons = {
+    LOGIN: { icon: 'fa-sign-in-alt', color: 'var(--primary)' },
+    PROPERTY_CREATE: { icon: 'fa-circle-plus', color: 'var(--secondary-dark)' },
+    PROPERTY_INQUIRE: { icon: 'fa-envelope', color: 'var(--accent)' },
+    INQUIRY_REPLY: { icon: 'fa-reply', color: '#6366f1' },
+    LANDLORD_VERIFY: { icon: 'fa-circle-check', color: 'var(--info)' },
+    REPORT_GENERATE: { icon: 'fa-chart-line', color: 'var(--primary-dark)' }
+  };
+  document.getElementById('timeline-area').innerHTML = logs.map(l => {
+    const cfg = logIcons[l.action] || { icon: 'fa-cog', color: 'var(--text-secondary)' };
+    return `
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:${cfg.color}; color:${cfg.color}">
+          <i class="fas ${cfg.icon}"></i>
+        </div>
+        <div style="font-size:.85rem;font-weight:600;">${l.details}</div>
+        <div class="text-xs text-muted">${timeAgo(l.createdAt)}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Recent Users
+  const recentUsers = DB.getUsers().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+  document.getElementById('users-tbody').innerHTML = recentUsers.map(u => {
+    const roleMap = { ADMIN: 'badge-primary', LANDLORD: 'badge-secondary', TENANT: 'badge-accent' };
+    const rName = DB.getRoleById(u.roleId)?.name || 'TENANT';
+    return `
+      <tr style="border-bottom:1px solid var(--border);">
+        <td class="p-2 font-semibold">${u.firstName} ${u.lastName}</td>
+        <td class="p-2"><span class="badge ${roleMap[rName] || 'badge-gray'} text-xs">${rName}</span></td>
+        <td class="p-2 text-muted text-xs">${formatDate(u.createdAt, true)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // Recent Inquiries
+  const recentInqs = DB.getInquiries().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+  document.getElementById('inquiries-tbody').innerHTML = recentInqs.map(i => {
+    const prop = DB.getPropertyById(i.propertyId);
+    return `
+      <tr style="border-bottom:1px solid var(--border);">
+        <td class="p-2 font-semibold" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">${prop ? prop.title : 'Deleted listing'}</td>
+        <td class="p-2">${statusBadge(i.status)}</td>
+        <td class="p-2 text-muted text-xs">${timeAgo(i.createdAt)}</td>
+      </tr>
+    `;
+  }).join('');
+</script>
+</body>
+</html>

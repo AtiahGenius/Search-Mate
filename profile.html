@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Settings — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .profile-tabs {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: .95rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all var(--duration) var(--ease);
+    }
+    .tab-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--primary-muted);
+      color: var(--primary);
+      border-left-color: var(--primary);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .notif-row {
+      display: flex;
+      gap: 1rem;
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .notif-row:last-child {
+      border-bottom: none;
+    }
+    .notif-row.unread {
+      background: var(--primary-muted);
+    }
+    .notif-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm" style="background:var(--bg-subtle); border-bottom:1px solid var(--border);">
+    <div class="container">
+      <h1 style="font-size:1.75rem;">Account Profile</h1>
+      <p class="text-muted">Manage your personal details, credentials, and notification center</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="profile-layout">
+        <!-- SIDEBAR -->
+        <div>
+          <div class="profile-card mb-3">
+            <div class="user-avatar mb-3" style="width: 80px; height: 80px; font-size: 1.75rem; margin: 0 auto 1rem;" id="avatar-display">G</div>
+            <h3 id="display-name" style="margin-bottom:.25rem;">Guest User</h3>
+            <span class="badge" id="role-badge">Guest</span>
+            <div class="text-xs text-muted mt-3" id="member-since">Member since: N/A</div>
+          </div>
+          
+          <div class="profile-tabs">
+            <button class="tab-btn active" onclick="switchTab(this, 'personal-tab')">
+              <i class="fas fa-user-gear"></i> Personal Info
+            </button>
+            <button class="tab-btn" onclick="switchTab(this, 'security-tab')">
+              <i class="fas fa-lock"></i> Security & Password
+            </button>
+            <button class="tab-btn" onclick="switchTab(this, 'notifications-tab')">
+              <i class="fas fa-bell"></i> Notifications
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN FORM -->
+        <div class="card p-4">
+          <!-- Personal Info -->
+          <div class="tab-content active" id="personal-tab">
+            <h3 class="mb-3">Personal Details</h3>
+            <form id="personal-form" onsubmit="savePersonal(event)">
+              <div class="grid grid-2 gap mb-3">
+                <div class="form-group">
+                  <label for="p-first-name" class="form-label">First Name</label>
+                  <input type="text" id="p-first-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="p-last-name" class="form-label">Last Name</label>
+                  <input type="text" id="p-last-name" class="form-control" required>
+                </div>
+              </div>
+              
+              <div class="form-group mb-3">
+                <label for="p-email" class="form-label">Email Address <span class="text-xs text-muted">(Read-only)</span></label>
+                <input type="email" id="p-email" class="form-control" readonly style="background:var(--bg-subtle); cursor:not-allowed;">
+              </div>
+              
+              <div class="form-group mb-3">
+                <label for="p-phone" class="form-label">Phone Number</label>
+                <input type="tel" id="p-phone" class="form-control" required>
+              </div>
+
+              <div class="form-group mb-4" id="company-wrap" style="display:none;">
+                <label for="p-company" class="form-label">Company/Agency Name</label>
+                <input type="text" id="p-company" class="form-control">
+              </div>
+
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save Personal Details</button>
+            </form>
+          </div>
+
+          <!-- Security -->
+          <div class="tab-content" id="security-tab">
+            <h3 class="mb-3">Change Password</h3>
+            <form id="security-form" onsubmit="saveSecurity(event)">
+              <div class="form-group mb-3">
+                <label for="p-current-password" class="form-label">Current Password</label>
+                <input type="password" id="p-current-password" class="form-control" required>
+              </div>
+              <div class="form-group mb-3">
+                <label for="p-new-password" class="form-label">New Password</label>
+                <input type="password" id="p-new-password" class="form-control" minlength="8" required>
+              </div>
+              <div class="form-group mb-4">
+                <label for="p-confirm-password" class="form-label">Confirm New Password</label>
+                <input type="password" id="p-confirm-password" class="form-control" required>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-key mr-1"></i> Update Password</button>
+            </form>
+          </div>
+
+          <!-- Notifications -->
+          <div class="tab-content" id="notifications-tab">
+            <div class="flex-between mb-3">
+              <h3>Notifications</h3>
+              <button class="btn btn-outline btn-sm" id="mark-all-read-btn" onclick="markAllNotificationsRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
+            </div>
+            <div id="notif-list" style="border: 1px solid var(--border); border-radius: var(--radius-md); overflow:hidden;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('profile.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {
+    // Redirecting
+  }
+
+  const currentUser = Auth.currentUser();
+  const role = Auth.getRole();
+
+  // Populate info on load
+  document.getElementById('avatar-display').innerText = Auth.getInitials();
+  document.getElementById('display-name').innerText = Auth.getFullName();
+  
+  const roleBadge = document.getElementById('role-badge');
+  roleBadge.innerText = role;
+  if (role === 'ADMIN') roleBadge.className = 'badge badge-primary';
+  else if (role === 'LANDLORD') roleBadge.className = 'badge badge-secondary';
+  else roleBadge.className = 'badge badge-accent';
+
+  document.getElementById('member-since').innerText = `Member since: ${formatDate(currentUser.createdAt, true)}`;
+
+  // Populate Personal Details
+  document.getElementById('p-first-name').value = currentUser.firstName || '';
+  document.getElementById('p-last-name').value = currentUser.lastName || '';
+  document.getElementById('p-email').value = currentUser.email || '';
+  document.getElementById('p-phone').value = currentUser.phone || '';
+
+  if (role === 'LANDLORD') {
+    document.getElementById('company-wrap').style.display = 'block';
+    document.getElementById('p-company').value = currentUser.companyName || '';
+  }
+
+  loadNotifications();
+
+  // Switch Tab
+  function switchTab(btn, tabId) {
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    
+    btn.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  // Save Personal Details
+  function savePersonal(e) {
+    e.preventDefault();
+    const firstName = document.getElementById('p-first-name').value.trim();
+    const lastName = document.getElementById('p-last-name').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+
+    if (!firstName || !lastName || !phone) {
+      showToast('Error', 'Please fill in all personal details.', 'error');
+      return;
+    }
+
+    try {
+      const updates = { firstName, lastName, phone };
+      if (role === 'LANDLORD') {
+        updates.companyName = document.getElementById('p-company').value.trim();
+      }
+
+      DB.updateUser(currentUser.id, updates);
+      
+      // Update session Storage info
+      const freshUser = DB.getUserById(currentUser.id);
+      Auth.setSession(freshUser);
+      
+      // Refresh UI display
+      document.getElementById('avatar-display').innerText = Auth.getInitials();
+      document.getElementById('display-name').innerText = Auth.getFullName();
+      
+      showToast('Profile Updated', 'Your profile details have been saved successfully.', 'success');
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  }
+
+  // Change Password
+  function saveSecurity(e) {
+    e.preventDefault();
+    const currentPass = document.getElementById('p-current-password').value;
+    const newPass = document.getElementById('p-new-password').value;
+    const confirmPass = document.getElementById('p-confirm-password').value;
+
+    const freshUser = DB.getUserById(currentUser.id);
+
+    if (freshUser.password !== currentPass) {
+      showToast('Error', 'Current password is incorrect.', 'error');
+      return;
+    }
+
+    if (newPass.length < 8) {
+      showToast('Error', 'New password must be at least 8 characters.', 'error');
+      return;
+    }
+
+    if (newPass !== confirmPass) {
+      showToast('Error', 'New password and confirmation do not match.', 'error');
+      return;
+    }
+
+    try {
+      DB.updateUser(currentUser.id, { password: newPass });
+      showToast('Password Changed', 'Your account credentials have been updated.', 'success');
+      document.getElementById('security-form').reset();
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  }
+
+  // Load Notifications
+  function loadNotifications() {
+    const list = document.getElementById('notif-list');
+    const notifs = DB.getNotifications(currentUser.id);
+
+    if (notifs.length === 0) {
+      list.innerHTML = `
+        <div style="text-align:center;padding:3rem 1rem;color:var(--text-muted);">
+          <i class="fas fa-bell-slash" style="font-size:2rem;margin-bottom:.75rem;"></i>
+          <p>No notifications found.</p>
+        </div>`;
+      document.getElementById('mark-all-read-btn').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('mark-all-read-btn').style.display = 'block';
+
+    const typeIcons = {
+      INQUIRY: { icon: 'fa-envelope', bg: 'var(--primary-muted)', color: 'var(--primary)' },
+      REPLY: { icon: 'fa-reply', bg: 'var(--secondary-light)', color: 'var(--secondary-dark)' },
+      SYSTEM: { icon: 'fa-cog', bg: 'var(--bg-subtle)', color: 'var(--text-secondary)' },
+      ALERT: { icon: 'fa-exclamation-circle', bg: 'var(--danger-light)', color: 'var(--danger)' }
+    };
+
+    list.innerHTML = notifs.map(n => {
+      const cfg = typeIcons[n.type] || typeIcons.SYSTEM;
+      return `
+        <div class="notif-row ${!n.isRead ? 'unread' : ''}">
+          <div class="notif-icon-wrap" style="background:${cfg.bg}; color:${cfg.color};">
+            <i class="fas ${cfg.icon}"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:.9rem;margin-bottom:.15rem;">${n.title}</div>
+            <div style="font-size:.85rem;color:var(--text-secondary);line-height:1.4;margin-bottom:.35rem;">${n.message}</div>
+            <div class="text-xs text-muted">${timeAgo(n.createdAt)}</div>
+          </div>
+          ${!n.isRead ? `<button class="btn btn-ghost btn-sm btn-icon" onclick="markNotificationRead('${n.id}')" title="Mark as read"><i class="fas fa-check"></i></button>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function markNotificationRead(id) {
+    DB.markNotifRead(id);
+    loadNotifications();
+    renderNavbar('profile.html'); // Updates navbar unread count badge
+  }
+
+  function markAllNotificationsRead() {
+    DB.markAllNotifsRead(currentUser.id);
+    showToast('Success', 'All notifications marked as read.', 'success');
+    loadNotifications();
+    renderNavbar('profile.html');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Listings — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: .95rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all var(--duration) var(--ease);
+      margin-bottom: .25rem;
+    }
+    .sidebar-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .sidebar-link.active {
+      background: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-title {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 1.5rem 0 .5rem 1rem;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+      .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div class="user-avatar" style="width:64px; height:64px; font-size:1.25rem; margin:0 auto .75rem;" id="sidebar-avatar">G</div>
+            <strong id="sidebar-name">Guest Landlord</strong>
+            <div class="mt-1">
+              <span class="badge badge-secondary" id="sidebar-role"><i class="fas fa-house-chimney"></i> Landlord</span>
+              <span id="verified-badge" style="display:none;" title="Verified Landlord"><i class="fas fa-circle-check text-primary"></i></span>
+            </div>
+          </div>
+          <div class="sidebar-title">Management</div>
+          <a href="landlord-dashboard.html" class="sidebar-link"><i class="fas fa-gauge-high"></i> Dashboard</a>
+          <a href="my-properties.html" class="sidebar-link active"><i class="fas fa-house-user"></i> My Listings</a>
+          <a href="add-property.html" class="sidebar-link"><i class="fas fa-circle-plus"></i> Add Property</a>
+          <a href="inquiries.html" class="sidebar-link"><i class="fas fa-envelope-open-text"></i> Inquiries <span id="sidebar-inq-count" class="badge badge-accent ml-auto" style="display:none;">0</span></a>
+          <div class="sidebar-title">Profile</div>
+          <a href="profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> My Profile</a>
+          <button class="sidebar-link w-full text-left" onclick="Auth.logout(); window.location.href='index.html';" style="background:none; border:none; cursor:pointer;"><i class="fas fa-sign-out-alt text-danger"></i> Sign Out</button>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div id="dash-main">
+          <!-- HEADER -->
+          <div class="flex-between mb-4">
+            <div>
+              <h2>My Property Listings</h2>
+              <p class="text-muted">Manage, edit, or delete accommodations you advertise</p>
+            </div>
+            <a href="add-property.html" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Listing</a>
+          </div>
+
+          <!-- SUMMARY CARDS -->
+          <div class="stats-bar">
+            <div class="card p-3 text-center">
+              <div class="text-xs text-muted">Total Properties</div>
+              <h3 id="stat-total">0</h3>
+            </div>
+            <div class="card p-3 text-center">
+              <div class="text-xs text-muted">Available Listings</div>
+              <h3 id="stat-available" style="color:var(--secondary);">0</h3>
+            </div>
+            <div class="card p-3 text-center">
+              <div class="text-xs text-muted">Occupied Listings</div>
+              <h3 id="stat-occupied" style="color:var(--danger);">0</h3>
+            </div>
+            <div class="card p-3 text-center">
+              <div class="text-xs text-muted">Accumulated Views</div>
+              <h3 id="stat-views" style="color:var(--info);">0</h3>
+            </div>
+          </div>
+
+          <!-- FILTERS -->
+          <div class="flex-between mb-4 pb-2" style="border-bottom: 1px solid var(--border);">
+            <div class="flex gap-sm">
+              <button class="btn btn-sm btn-ghost active-tab" id="filter-all" onclick="filterListings('ALL')">All</button>
+              <button class="btn btn-sm btn-ghost" id="filter-available" onclick="filterListings('AVAILABLE')">Available Only</button>
+              <button class="btn btn-sm btn-ghost" id="filter-occupied" onclick="filterListings('OCCUPIED')">Occupied Only</button>
+            </div>
+            <span class="text-xs text-muted font-semibold" id="listings-count-badge">0 listings found</span>
+          </div>
+
+          <!-- PROPERTIES GRID -->
+          <div class="grid grid-3" id="properties-grid" style="gap:1.5rem;">
+            <!-- Dynamically loaded cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('my-properties.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'LANDLORD') { window.location.href = 'index.html'; }
+
+  const landlord = Auth.currentUser();
+  let currentFilter = 'ALL';
+
+  // Sidebar details
+  document.getElementById('sidebar-avatar').innerText = Auth.getInitials();
+  document.getElementById('sidebar-name').innerText = Auth.getFullName();
+  if (landlord.isVerified) {
+    document.getElementById('verified-badge').style.display = 'inline';
+  }
+
+  // Set pending inquiry badge on sidebar
+  const pendingInquiries = DB.getInquiriesByLandlord(landlord.id).filter(i => i.status === 'PENDING');
+  if (pendingInquiries.length > 0) {
+    const sb = document.getElementById('sidebar-inq-count');
+    sb.innerText = pendingInquiries.length;
+    sb.style.display = 'inline-block';
+  }
+
+  // Populate stats and render grid
+  loadStatsAndGrid();
+
+  function loadStatsAndGrid() {
+    const list = DB.getPropertiesByLandlord(landlord.id);
+
+    // Calculate Summary Stats
+    const total = list.length;
+    const available = list.filter(p => p.isAvailable).length;
+    const occupied = total - available;
+    const totalViews = list.reduce((sum, p) => sum + (p.viewsCount || 0), 0);
+
+    document.getElementById('stat-total').innerText = total;
+    document.getElementById('stat-available').innerText = available;
+    document.getElementById('stat-occupied').innerText = occupied;
+    document.getElementById('stat-views').innerText = totalViews.toLocaleString();
+
+    renderGrid(list);
+  }
+
+  function filterListings(status) {
+    currentFilter = status;
+    
+    document.querySelectorAll('.btn-ghost').forEach(b => b.classList.remove('active-tab'));
+    document.getElementById('filter-' + status.toLowerCase()).classList.add('active-tab');
+
+    const list = DB.getPropertiesByLandlord(landlord.id);
+    renderGrid(list);
+  }
+
+  function renderGrid(allProperties) {
+    const grid = document.getElementById('properties-grid');
+    let filtered = allProperties;
+
+    if (currentFilter === 'AVAILABLE') {
+      filtered = allProperties.filter(p => p.isAvailable);
+    } else if (currentFilter === 'OCCUPIED') {
+      filtered = allProperties.filter(p => !p.isAvailable);
+    }
+
+    document.getElementById('listings-count-badge').innerText = `${filtered.length} listings found`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div style="text-align:center;padding:4rem 1rem;grid-column:1/-1;">
+          <div style="font-size:3rem;margin-bottom:1rem;color:var(--text-muted);"><i class="fas fa-house-chimney-crack"></i></div>
+          <h3>No Listings Found</h3>
+          <p class="text-muted mb-3">You don't have any properties advertised under this filter.</p>
+          <a href="add-property.html" class="btn btn-primary btn-sm">Add New Listing</a>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => renderPropertyCard(p, { showSave: false, showEdit: true, showDelete: true })).join('');
+  }
+
+  // Window-scope function for card delete triggers
+  window.confirmDeleteProperty = (id) => {
+    confirm(
+      'Delete Property Listing?',
+      'Are you sure you want to permanently delete this listing from the SearchMate platform? All inquiry histories related to this listing will also be deleted.',
+      () => {
+        try {
+          DB.deleteProperty(id);
+          showToast('Deleted', 'Property listing deleted successfully.', 'success');
+          loadStatsAndGrid();
+        } catch (err) {
+          showToast('Error', err.message, 'error');
+        }
+      },
+      'danger'
+    );
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenant Dashboard — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="navbar-target"></div>
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <div id="dash-main"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="footer-target"></div>
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('tenant-dashboard.html');
+  renderFooter();
+  if (!Auth.requireAuth()) { /* redirected */ }
+  if (Auth.getRole() !== 'TENANT') { window.location.href = 'index.html'; }
+
+  const user = Auth.currentUser();
+  const saved = DB.getSavedProperties(user.id);
+  const inquiries = DB.getInquiriesByTenant(user.id);
+  const history = DB.getSearchHistory(user.id);
+  const pending = inquiries.filter(i => i.status === 'PENDING').length;
+  const responded = inquiries.filter(i => i.status === 'RESPONDED').length;
+
+  // Sidebar
+  document.getElementById('sidebar').innerHTML = `
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <div class="user-avatar" style="width:64px;height:64px;font-size:1.25rem;margin:0 auto .75rem;">${Auth.getInitials()}</div>
+      <strong>${Auth.getFullName()}</strong>
+      <div><span class="badge badge-accent" style="margin-top:.25rem;">Tenant</span></div>
+    </div>
+    <div class="sidebar-title">Menu</div>
+    <a href="tenant-dashboard.html" class="sidebar-link active"><i class="fas fa-gauge-high"></i> Dashboard</a>
+    <a href="properties.html" class="sidebar-link"><i class="fas fa-search"></i> Search Properties</a>
+    <a href="saved-properties.html" class="sidebar-link"><i class="fas fa-heart"></i> Saved Properties</a>
+    <a href="my-inquiries.html" class="sidebar-link"><i class="fas fa-envelope"></i> My Inquiries</a>
+    <div class="sidebar-title">Account</div>
+    <a href="profile.html" class="sidebar-link"><i class="fas fa-user-cog"></i> Profile</a>
+    <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+    <button class="sidebar-link" style="color:var(--danger);width:100%;text-align:left;" onclick="Auth.logout();window.location.href='index.html';"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+  `;
+
+  // Main
+  document.getElementById('dash-main').innerHTML = `
+    <div class="flex-between mb-3"><h2>Welcome back, ${user.firstName}! 🏠</h2><span class="text-muted text-sm">${formatDate(new Date().toISOString(), true)}</span></div>
+    <div class="metrics-grid">
+      <div class="card metric-card"><div class="metric-icon blue"><i class="fas fa-heart"></i></div><div class="metric-num">${saved.length}</div><div class="metric-label">Saved Properties</div></div>
+      <div class="card metric-card"><div class="metric-icon amber"><i class="fas fa-clock"></i></div><div class="metric-num">${pending}</div><div class="metric-label">Pending Inquiries</div></div>
+      <div class="card metric-card"><div class="metric-icon green"><i class="fas fa-check-circle"></i></div><div class="metric-num">${responded}</div><div class="metric-label">Responses Received</div></div>
+      <div class="card metric-card"><div class="metric-icon purple"><i class="fas fa-magnifying-glass"></i></div><div class="metric-num">${history.length}</div><div class="metric-label">Searches Made</div></div>
+    </div>
+    <!-- Quick Search -->
+    <div class="card mb-3">
+      <h4 style="margin-bottom:.75rem;"><i class="fas fa-search text-primary"></i> Quick Search</h4>
+      <form onsubmit="event.preventDefault();window.location.href='properties.html?keyword='+document.getElementById('qs').value;" class="flex gap-sm">
+        <input type="text" class="form-control" id="qs" placeholder="Search for properties..." style="flex:1;">
+        <button class="btn btn-primary"><i class="fas fa-search"></i></button>
+      </form>
+    </div>
+    <!-- Recent Inquiries -->
+    <div class="card mb-3">
+      <div class="flex-between mb-2"><h4>Recent Inquiries</h4><a href="my-inquiries.html" class="text-sm text-primary font-semibold">View All →</a></div>
+      ${inquiries.length === 0 ? '<p class="text-muted">No inquiries yet. <a href="properties.html" style="color:var(--primary);">Browse properties</a> and send your first inquiry.</p>' : `
+      <div class="table-wrap"><table class="table"><thead><tr><th>Property</th><th>Status</th><th>Message</th><th>Date</th></tr></thead><tbody>
+        ${inquiries.slice(0,5).map(inq => {
+          const prop = DB.getPropertyById(inq.propertyId);
+          return `<tr style="cursor:pointer;" onclick="window.location.href='property-detail.html?id=${inq.propertyId}'">
+            <td><strong>${prop ? prop.title : 'Unknown'}</strong></td>
+            <td>${statusBadge(inq.status)}</td>
+            <td class="text-muted text-sm">${inq.message.substring(0,60)}${inq.message.length>60?'...':''}</td>
+            <td class="text-sm text-muted">${timeAgo(inq.createdAt)}</td></tr>`;
+        }).join('')}
+      </tbody></table></div>`}
+    </div>
+    <!-- Saved Properties -->
+    <div class="card mb-3">
+      <div class="flex-between mb-2"><h4>Saved Properties</h4><a href="saved-properties.html" class="text-sm text-primary font-semibold">View All →</a></div>
+      ${saved.length === 0 ? '<p class="text-muted">You haven\'t saved any properties yet.</p>' : `<div class="grid grid-3">${saved.slice(0,3).map(p => renderPropertyCard(p)).join('')}</div>`}
+    </div>
+    <!-- Search History -->
+    <div class="card">
+      <h4 style="margin-bottom:.75rem;">Recent Searches</h4>
+      ${history.length === 0 ? '<p class="text-muted">No search history.</p>' : `
+      <div class="flex-col gap-xs">${history.slice(0,5).map(s => `<a href="properties.html?keyword=${encodeURIComponent(s.queryString||'')}" class="flex gap-sm" style="padding:.5rem .75rem;background:var(--bg-subtle);border-radius:var(--radius-sm);font-size:.875rem;"><i class="fas fa-clock text-muted"></i><span style="flex:1;">${s.queryString || 'Browse'}</span><span class="text-muted text-xs">${timeAgo(s.createdAt)}</span></a>`).join('')}</div>`}
+    </div>
+  `;
+</script>
+</body>
+</html>

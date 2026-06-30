@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics — SearchMate Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: .95rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all var(--duration) var(--ease);
+      margin-bottom: .25rem;
+    }
+    .sidebar-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .sidebar-link.active {
+      background: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-title {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 1.5rem 0 .5rem 1rem;
+    }
+
+    .report-preview-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-top: 1rem;
+      animation: fadeIn var(--duration) var(--ease);
+    }
+    
+    /* Pie breakdown */
+    .bar-segment-wrap {
+      height: 16px;
+      display: flex;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: .5rem;
+    }
+    .segment-bar {
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div class="user-avatar" style="width:64px; height:64px; font-size:1.25rem; margin:0 auto .75rem;" id="sidebar-avatar">A</div>
+            <strong id="sidebar-name">Guest Admin</strong>
+            <div class="mt-1">
+              <span class="badge badge-primary"><i class="fas fa-shield-halved"></i> Administrator</span>
+            </div>
+          </div>
+          <div class="sidebar-title">Audit Center</div>
+          <a href="admin-dashboard.html" class="sidebar-link"><i class="fas fa-gauge-high"></i> Platform Stats</a>
+          <a href="manage-users.html" class="sidebar-link"><i class="fas fa-users-gear"></i> Manage Users</a>
+          <a href="properties.html" class="sidebar-link"><i class="fas fa-house-circle-check"></i> Listings Audit</a>
+          <a href="reports.html" class="sidebar-link active"><i class="fas fa-chart-pie"></i> Reports</a>
+          <div class="sidebar-title">Settings</div>
+          <a href="profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> My Profile</a>
+          <button class="sidebar-link w-full text-left" onclick="Auth.logout(); window.location.href='index.html';" style="background:none; border:none; cursor:pointer;"><i class="fas fa-sign-out-alt text-danger"></i> Sign Out</button>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div id="dash-main">
+          <div class="flex-between mb-4">
+            <div>
+              <h2>Platform Analytics & Reports</h2>
+              <p class="text-muted">Generate statistics snapshots, examine user growth, and export CSV archives</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2 gap mb-4" style="grid-template-columns: 1.2fr 1fr; gap:1.5rem; align-items: start;">
+            <!-- REPORT PANELS -->
+            <div>
+              <!-- QUICK ANALYTICS -->
+              <div class="card p-4 mb-4">
+                <h3 class="mb-3">Live Insights Summary</h3>
+                <div class="grid grid-2 gap mb-4" style="gap:1rem;">
+                  <!-- Registration breakdown -->
+                  <div>
+                    <h4 class="mb-2" style="font-size:.85rem;">User Segment Shares</h4>
+                    <div class="bar-segment-wrap" id="user-shares-bar">
+                      <!-- seg bars -->
+                    </div>
+                    <div class="flex-between text-xs text-muted" id="user-shares-lbl">
+                      <span>Tenants: --%</span>
+                      <span>Landlords: --%</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Response Rate -->
+                  <div>
+                    <h4 class="mb-2" style="font-size:.85rem;">Inquiry Response Rate</h4>
+                    <div style="background:var(--border); height:16px; border-radius:var(--radius-full); overflow:hidden; margin-bottom:.5rem;">
+                      <div id="response-rate-bar" style="background:var(--secondary); height:100%; width:0%; transition:width 1s;"></div>
+                    </div>
+                    <div class="flex-between text-xs text-muted">
+                      <span>Responded Rate</span>
+                      <strong id="response-rate-lbl">0%</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-2 gap" style="gap:1rem;">
+                  <div>
+                    <h4 class="mb-2" style="font-size:.85rem;">Popular Search Keywords</h4>
+                    <div class="flex gap-xs" style="flex-wrap:wrap;" id="popular-kw-tags">
+                      <!-- tags -->
+                    </div>
+                  </div>
+                  <div>
+                    <h4 class="mb-2" style="font-size:.85rem;">Occupancy Progress</h4>
+                    <div style="background:var(--border); height:16px; border-radius:var(--radius-full); overflow:hidden; margin-bottom:.5rem;">
+                      <div id="occupancy-rate-bar" style="background:var(--danger); height:100%; width:0%; transition:width 1s;"></div>
+                    </div>
+                    <div class="flex-between text-xs text-muted">
+                      <span>Occupancy (Rooms Taken)</span>
+                      <strong id="occupancy-rate-lbl">0%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- REPORTS LOG -->
+              <div class="card p-4">
+                <h3 class="mb-3">Generated Reports Archive</h3>
+                <div style="overflow-x:auto;">
+                  <table class="w-full text-left" style="font-size:.85rem; border-collapse:collapse;" id="reports-table">
+                    <thead>
+                      <tr style="border-bottom:1px solid var(--border); background:var(--bg-subtle);">
+                        <th class="p-2">Report Name</th>
+                        <th class="p-2">Type</th>
+                        <th class="p-2">Created By</th>
+                        <th class="p-2">Date</th>
+                        <th class="p-2">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reports-tbody">
+                      <!-- Dynamic rows -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="preview-section">
+                  <!-- Selected report details render inline here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- GENERATION CARD -->
+            <div class="card p-4">
+              <h3 class="mb-3">Generate Custom Audit Report</h3>
+              <form id="gen-report-form" onsubmit="handleGenerateReport(event)">
+                <div class="form-group mb-3">
+                  <label for="rep-name" class="form-label">Report Title</label>
+                  <input type="text" id="rep-name" class="form-control" placeholder="e.g. Q2 Midterm Performance" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                  <label for="rep-type" class="form-label">Audit Period / Type</label>
+                  <select id="rep-type" class="form-control" onchange="toggleCustomDates(this.value)" required>
+                    <option value="DAILY">Daily (Today's Actions)</option>
+                    <option value="WEEKLY">Weekly (Last 7 Days)</option>
+                    <option value="MONTHLY" selected>Monthly (Last 30 Days)</option>
+                    <option value="YEARLY">Yearly (Last 365 Days)</option>
+                    <option value="CUSTOM">Custom Range</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-2 gap mb-4" id="custom-date-wrap" style="display:none; gap:1rem;">
+                  <div class="form-group">
+                    <label for="rep-start" class="form-label">Start Date</label>
+                    <input type="date" id="rep-start" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label for="rep-end" class="form-label">End Date</label>
+                    <input type="date" id="rep-end" class="form-control">
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full"><i class="fas fa-gears mr-1"></i> Generate Period Report</button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('reports.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'ADMIN') { window.location.href = 'index.html'; }
+
+  const admin = Auth.currentUser();
+
+  // Sidebar info
+  document.getElementById('sidebar-avatar').innerText = Auth.getInitials();
+  document.getElementById('sidebar-name').innerText = Auth.getFullName();
+
+  // Setup analytics graphs & keywords
+  loadInsights();
+  loadReportsList();
+
+  function toggleCustomDates(val) {
+    document.getElementById('custom-date-wrap').style.display = val === 'CUSTOM' ? 'grid' : 'none';
+  }
+
+  function loadInsights() {
+    const stats = DB.getStats();
+
+    // User breakdown
+    const totalUsers = stats.totalUsers || 1;
+    const tenantPct = ((stats.totalTenants / totalUsers) * 100).toFixed(0);
+    const landlordPct = ((stats.totalLandlords / totalUsers) * 100).toFixed(0);
+
+    const shareBar = document.getElementById('user-shares-bar');
+    shareBar.innerHTML = `
+      <div class="segment-bar" style="width:${tenantPct}%; background:var(--primary);" title="Tenants: ${tenantPct}%"></div>
+      <div class="segment-bar" style="width:${landlordPct}%; background:var(--secondary);" title="Landlords: ${landlordPct}%"></div>
+    `;
+    document.getElementById('user-shares-lbl').innerHTML = `<span>Tenants: ${tenantPct}%</span> <span>Landlords: ${landlordPct}%</span>`;
+
+    // Response Rate
+    const totalInq = stats.totalInquiries || 0;
+    const respondedInq = totalInq - stats.pendingInquiries;
+    const responseRate = totalInq > 0 ? ((respondedInq / totalInq) * 100).toFixed(0) : 0;
+    document.getElementById('response-rate-bar').style.width = responseRate + '%';
+    document.getElementById('response-rate-lbl').innerText = responseRate + '%';
+
+    // Occupancy Rate
+    document.getElementById('occupancy-rate-bar').style.width = stats.occupancyRate + '%';
+    document.getElementById('occupancy-rate-lbl').innerText = stats.occupancyRate + '%';
+
+    // Search keywords
+    const reportList = DB.getReports();
+    const latest = reportList[0];
+    const popularKws = (latest && latest.data && latest.data.searches && latest.data.searches.popularKeywords) 
+      ? latest.data.searches.popularKeywords 
+      : ['Single Room', 'Apartment', 'Hostel', 'Studio'];
+    
+    document.getElementById('popular-kw-tags').innerHTML = popularKws.map(kw => `
+      <span class="badge badge-accent text-xs font-semibold">${kw}</span>
+    `).join('');
+  }
+
+  function loadReportsList() {
+    const tbody = document.getElementById('reports-tbody');
+    const reports = DB.getReports();
+
+    if (reports.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-muted">No audit reports generated yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = reports.map(r => {
+      const creator = DB.getUserById(r.createdById);
+      return `
+        <tr style="border-bottom: 1px solid var(--border);" id="rep-row-${r.id}">
+          <td class="p-2"><strong>${r.name}</strong></td>
+          <td class="p-2 text-xs"><span class="badge badge-accent">${r.type}</span></td>
+          <td class="p-2 text-sm">${creator ? creator.firstName + ' ' + creator.lastName[0] + '.' : 'Admin'}</td>
+          <td class="p-2 text-xs text-muted">${formatDate(r.createdAt, true)}</td>
+          <td class="p-2">
+            <div class="flex gap-xs">
+              <button class="btn btn-outline btn-xs" onclick="previewReport('${r.id}')"><i class="fas fa-eye"></i> View</button>
+              <button class="btn btn-outline btn-xs" onclick="downloadCSV('${r.id}')"><i class="fas fa-download"></i> CSV</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Generate Report Action
+  function handleGenerateReport(e) {
+    e.preventDefault();
+    const name = document.getElementById('rep-name').value.trim();
+    const type = document.getElementById('rep-type').value;
+    const start = document.getElementById('rep-start').value;
+    const end = document.getElementById('rep-end').value;
+
+    try {
+      const report = DB.generateReport(admin.id, name, type, start, end);
+      showToast('Report Generated', `Report "${name}" generated successfully.`, 'success');
+      document.getElementById('gen-report-form').reset();
+      document.getElementById('custom-date-wrap').style.display = 'none';
+      
+      loadReportsList();
+      loadInsights(); // Updates tags and metrics based on latest report
+      previewReport(report.id);
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  }
+
+  // Preview Inline
+  window.previewReport = (id) => {
+    const r = DB.getReportById(id);
+    if (!r) return;
+
+    // Highlight row
+    document.querySelectorAll('#reports-tbody tr').forEach(tr => tr.style.background = 'none');
+    const row = document.getElementById('rep-row-' + id);
+    if (row) row.style.background = 'var(--primary-muted)';
+
+    const d = r.data;
+    const html = `
+      <div class="report-preview-box">
+        <div class="flex-between align-center mb-3">
+          <h3>Report: ${r.name}</h3>
+          <button class="btn btn-danger btn-xs" onclick="document.getElementById('preview-section').innerHTML=''"><i class="fas fa-times"></i> Close</button>
+        </div>
+        <p class="text-xs text-muted mb-3">Audited: ${formatDate(r.createdAt)} | Period: ${r.type}</p>
+        
+        <div class="grid grid-3 gap text-center mb-3" style="gap:.75rem;">
+          <div class="card p-2" style="background:#fff;">
+            <div style="font-size:.7rem;color:var(--text-muted);">Users Registered</div>
+            <h4>${d.registrations?.total || 0}</h4>
+            <div class="text-xs text-muted">T: ${d.registrations?.tenants || 0} | L: ${d.registrations?.landlords || 0}</div>
+          </div>
+          <div class="card p-2" style="background:#fff;">
+            <div style="font-size:.7rem;color:var(--text-muted);">Listings Added</div>
+            <h4>${d.listings?.created || 0}</h4>
+            <div class="text-xs text-muted">Total: ${d.listings?.total || 0}</div>
+          </div>
+          <div class="card p-2" style="background:#fff;">
+            <div style="font-size:.7rem;color:var(--text-muted);">Occupancy rate</div>
+            <h4>${d.occupancyRate || 0}%</h4>
+            <div class="text-xs text-muted">Avail: ${d.listings?.available || 0}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap" style="gap:.75rem;">
+          <div class="card p-2 text-sm" style="background:#fff;">
+            <strong>Search Statistics</strong>
+            <div class="flex-between mt-2 text-xs"><span>Total Searches:</span> <strong>${d.searches?.total || 0}</strong></div>
+            <div class="text-xs mt-1"><span>Top keywords:</span> <strong>${d.searches?.popularKeywords?.join(', ') || 'None'}</strong></div>
+          </div>
+          <div class="card p-2 text-sm" style="background:#fff;">
+            <strong>Inquiry Statistics</strong>
+            <div class="flex-between mt-2 text-xs"><span>Total Inquiries:</span> <strong>${d.inquiries?.total || 0}</strong></div>
+            <div class="flex-between mt-1 text-xs"><span>Pending / Responded:</span> <strong>${d.inquiries?.pending || 0} / ${d.inquiries?.responded || 0}</strong></div>
+          </div>
+        </div>
+
+        <div class="mt-3 text-right">
+          <button class="btn btn-outline btn-xs" onclick="downloadCSV('${r.id}')"><i class="fas fa-file-csv"></i> Download CSV Spreadsheet</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('preview-section').innerHTML = html;
+    document.getElementById('preview-section').scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
+
+  // CSV Exporter
+  window.downloadCSV = (id) => {
+    const r = DB.getReportById(id);
+    if (!r) return;
+
+    try {
+      const csvContent = DB.exportReportCSV(r);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `SearchMate_Report_${r.name.replace(/\s+/g, '_')}_${r.type}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Download Started', 'The spreadsheet was exported successfully.', 'success');
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  };
+</script>
+</body>
+</html>

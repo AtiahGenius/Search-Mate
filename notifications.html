@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .notif-card-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+      align-items: start;
+      cursor: pointer;
+      position: relative;
+      transition: all var(--duration) var(--ease);
+    }
+    .notif-card-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .notif-card-item.unread {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-muted);
+    }
+    .notif-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: var(--radius-full);
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm" style="background:var(--bg-subtle); border-bottom:1px solid var(--border);">
+    <div class="container flex-between align-center">
+      <div>
+        <h1 style="font-size:1.75rem;">Notifications <span class="badge badge-danger" id="header-unread-count" style="display:none; font-size:.8rem; vertical-align:middle; margin-left:.5rem;">0</span></h1>
+        <p class="text-muted">Updates regarding listings, inquiries, and platform status</p>
+      </div>
+      <button class="btn btn-outline btn-sm" id="mark-all-btn" onclick="handleMarkAllRead()"><i class="fas fa-check-double mr-1"></i> Mark All Read</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width: 800px;">
+      <!-- Filter Tabs -->
+      <div class="flex gap-sm mb-4" style="border-bottom: 1px solid var(--border); padding-bottom: .75rem;">
+        <button class="btn btn-sm btn-ghost active-tab" id="tab-all" onclick="filterNotifs('ALL')">All</button>
+        <button class="btn btn-sm btn-ghost" id="tab-unread" onclick="filterNotifs('UNREAD')">Unread Only</button>
+        <button class="btn btn-sm btn-ghost" id="tab-read" onclick="filterNotifs('READ')">Read Only</button>
+      </div>
+
+      <!-- Notifications Container -->
+      <div id="notifications-list-container">
+        <!-- Dynamically loaded cards -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('notifications.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+
+  const user = Auth.currentUser();
+  let currentFilter = 'ALL';
+
+  loadNotifications();
+
+  function filterNotifs(status) {
+    currentFilter = status;
+    document.querySelectorAll('.btn-ghost').forEach(b => b.classList.remove('active-tab'));
+    document.getElementById('tab-' + status.toLowerCase()).classList.add('active-tab');
+    loadNotifications();
+  }
+
+  function loadNotifications() {
+    const container = document.getElementById('notifications-list-container');
+    const notifs = DB.getNotifications(user.id);
+    const unread = notifs.filter(n => !n.isRead).length;
+
+    // Update Header Count Badge
+    const headerCount = document.getElementById('header-unread-count');
+    if (unread > 0) {
+      headerCount.innerText = unread;
+      headerCount.style.display = 'inline-block';
+      document.getElementById('mark-all-btn').style.display = 'inline-block';
+    } else {
+      headerCount.style.display = 'none';
+      document.getElementById('mark-all-btn').style.display = 'none';
+    }
+
+    let filtered = notifs;
+    if (currentFilter === 'UNREAD') {
+      filtered = notifs.filter(n => !n.isRead);
+    } else if (currentFilter === 'READ') {
+      filtered = notifs.filter(n => n.isRead);
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="card p-5 text-center">
+          <div style="font-size:3rem;margin-bottom:1rem;color:var(--text-muted);"><i class="far fa-bell-slash"></i></div>
+          <h3>No Notifications</h3>
+          <p class="text-muted">You have no notification logs in this category.</p>
+        </div>`;
+      return;
+    }
+
+    const typeIcons = {
+      INQUIRY: { icon: 'fa-envelope', bg: 'var(--primary-muted)', color: 'var(--primary)' },
+      REPLY: { icon: 'fa-reply', bg: 'var(--secondary-light)', color: 'var(--secondary-dark)' },
+      SYSTEM: { icon: 'fa-cog', bg: 'var(--bg-subtle)', color: 'var(--text-secondary)' },
+      ALERT: { icon: 'fa-triangle-exclamation', bg: 'var(--danger-light)', color: 'var(--danger)' }
+    };
+
+    container.innerHTML = filtered.map(n => {
+      const cfg = typeIcons[n.type] || typeIcons.SYSTEM;
+      const isUnread = !n.isRead;
+      return `
+        <div class="notif-card-item ${isUnread ? 'unread' : ''}" onclick="handleNotifClick('${n.id}')">
+          <div class="notif-icon-circle" style="background:${cfg.bg}; color:${cfg.color};">
+            <i class="fas ${cfg.icon}"></i>
+          </div>
+          <div style="flex:1; min-width:0; padding-right:1rem;">
+            <div style="font-weight:600;font-size:.95rem;margin-bottom:.25rem;">${n.title}</div>
+            <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.5;margin-bottom:.5rem;">${n.message}</p>
+            <span class="badge badge-gray text-xs" style="font-size:.7rem;"><i class="far fa-clock mr-1"></i> ${timeAgo(n.createdAt)}</span>
+          </div>
+          ${isUnread ? `<div class="unread-dot"></div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.handleNotifClick = (id) => {
+    try {
+      DB.markNotifRead(id);
+      loadNotifications();
+      renderNavbar('notifications.html'); // Updates global bell unread count badge
+      showToast('Notification Read', 'Marked as read.', 'info');
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  };
+
+  window.handleMarkAllRead = () => {
+    try {
+      DB.markAllNotifsRead(user.id);
+      showToast('Notifications Cleared', 'All alerts marked as read.', 'success');
+      loadNotifications();
+      renderNavbar('notifications.html');
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  };
+</script>
+</body>
+</html>

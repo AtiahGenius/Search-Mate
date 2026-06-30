@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Detail — SearchMate</title>
+  <meta name="description" content="View full property details, amenities, and contact the landlord on SearchMate.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;display:none;align-items:center;justify-content:center;padding:2rem}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:90%;max-height:90vh;object-fit:contain;border-radius:var(--radius-md)}
+    .lightbox-close{position:absolute;top:1.5rem;right:1.5rem;color:#fff;font-size:1.5rem;cursor:pointer;background:rgba(255,255,255,.1);width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-full)}
+    .lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:1.5rem;cursor:pointer;background:rgba(255,255,255,.1);width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-full)}
+    .lightbox-prev{left:1.5rem}
+    .lightbox-next{right:1.5rem}
+    .inquiry-card{position:sticky;top:calc(var(--nav-height) + 1.5rem)}
+    .landlord-card{display:flex;gap:1rem;padding:1.25rem;background:var(--bg-subtle);border-radius:var(--radius-md);margin-bottom:1.5rem}
+    .landlord-card-avatar{width:52px;height:52px;border-radius:var(--radius-full);background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;flex-shrink:0}
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+<main>
+  <section class="section-sm">
+    <div class="container" id="detail-content">
+      <div style="text-align:center;padding:4rem 0;"><div class="skeleton skeleton-title" style="margin:0 auto 1rem;"></div><div class="skeleton skeleton-img"></div></div>
+    </div>
+  </section>
+</main>
+<div id="footer-target"></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+  <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)"><i class="fas fa-chevron-left"></i></button>
+  <img id="lightbox-img" src="" alt="">
+  <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('property-detail.html');
+  renderFooter();
+
+  const params = getParams();
+  const property = params.id ? DB.getPropertyById(params.id) : null;
+  if (!property) { window.location.href = 'properties.html'; }
+
+  DB.incrementViews(property.id);
+  const landlord = DB.getUserById(property.landlordId);
+  const amenities = DB.getAmenitiesByIds(property.amenityIds || []);
+  const images = property.images && property.images.length ? property.images : ['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'];
+  let lbIndex = 0;
+
+  function openLightbox(idx) { lbIndex = idx; document.getElementById('lightbox-img').src = images[idx]; document.getElementById('lightbox').classList.add('open'); }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+  function lightboxNav(dir) { lbIndex = (lbIndex + dir + images.length) % images.length; document.getElementById('lightbox-img').src = images[lbIndex]; }
+
+  const user = Auth.currentUser();
+  const role = Auth.getRole();
+  const isSaved = user ? DB.isPropertySaved(user.id, property.id) : false;
+
+  // Build inquiry panel
+  let inquiryHtml = '';
+  if (!Auth.isLoggedIn()) {
+    inquiryHtml = `<div class="card inquiry-card"><h3 style="margin-bottom:.75rem;">Interested?</h3><p class="text-muted mb-3">Sign in to send an inquiry to the landlord.</p><a href="login.html" class="btn btn-primary btn-block btn-lg"><i class="fas fa-sign-in-alt"></i> Sign In to Inquire</a><a href="register.html" class="btn btn-outline btn-block" style="margin-top:.75rem;">Create Account</a></div>`;
+  } else if (role === 'TENANT') {
+    inquiryHtml = `<div class="card inquiry-card"><h3 style="margin-bottom:.25rem;">Contact Landlord</h3><p class="text-muted text-sm mb-3">Send a direct inquiry about this property.</p>
+      <form id="inquiry-form"><div class="form-group"><label class="form-label">Your Message</label><textarea class="form-control" id="inq-msg" rows="4" placeholder="Hi, I am interested in this property. Is it available for viewing?" required></textarea></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-control" id="inq-phone" value="${user.phone || ''}"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="inq-email" value="${user.email || ''}" readonly></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fas fa-paper-plane"></i> Send Inquiry</button></form>
+      <div class="flex mt-auto" style="margin-top:1.25rem;gap:.5rem;">
+        <button class="btn ${isSaved?'btn-danger':'btn-outline'} btn-sm" style="flex:1;" id="detail-save"><i class="fa${isSaved?'s':'r'} fa-heart"></i> ${isSaved?'Saved':'Save'}</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" id="detail-share"><i class="fas fa-share-nodes"></i> Share</button>
+      </div></div>`;
+  } else {
+    inquiryHtml = `<div class="card inquiry-card"><h3 style="margin-bottom:.5rem;">Viewing as ${role}</h3><p class="text-muted">Switch to a tenant account to send inquiries.</p></div>`;
+  }
+
+  // Gallery thumbnails
+  let thumbsHtml = '';
+  for (let i = 1; i < Math.min(images.length, 4); i++) {
+    const isLast = i === Math.min(images.length, 4) - 1 && images.length > 4;
+    thumbsHtml += `<div class="gallery-thumb" onclick="openLightbox(${i})"><img src="${images[i]}" alt="Photo ${i+1}" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'">${isLast?`<div class="gallery-more">+${images.length-3} more</div>`:''}
+    </div>`;
+  }
+  if (images.length === 1) thumbsHtml = `<div class="gallery-thumb" onclick="openLightbox(0)"><img src="${images[0]}" alt="Photo" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'"></div>`;
+
+  // Similar properties
+  const similar = DB.getProperties({ location: property.location, isAvailable: true }).filter(p => p.id !== property.id).slice(0, 3);
+
+  document.getElementById('detail-content').innerHTML = `
+    <nav style="font-size:.825rem;color:var(--text-muted);margin-bottom:1.25rem;">
+      <a href="index.html" style="color:var(--primary);">Home</a> <i class="fas fa-chevron-right" style="font-size:.5rem;margin:0 .5rem;"></i>
+      <a href="properties.html" style="color:var(--primary);">Properties</a> <i class="fas fa-chevron-right" style="font-size:.5rem;margin:0 .5rem;"></i>
+      <span>${property.title}</span>
+    </nav>
+    <!-- GALLERY -->
+    <div class="gallery-grid">
+      <div class="gallery-main" onclick="openLightbox(0)">
+        <img src="${images[0]}" alt="${property.title}" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'">
+      </div>
+      <div class="gallery-thumbs">${thumbsHtml}</div>
+    </div>
+    <!-- DETAIL LAYOUT -->
+    <div class="detail-layout">
+      <div>
+        <!-- Title -->
+        <div class="flex gap-sm" style="flex-wrap:wrap;margin-bottom:.5rem;">
+          ${property.isAvailable ? '<span class="badge badge-secondary"><i class="fas fa-circle" style="font-size:.4rem;"></i> Available</span>' : '<span class="badge badge-danger"><i class="fas fa-circle" style="font-size:.4rem;"></i> Occupied</span>'}
+          ${property.isFurnished ? '<span class="badge badge-accent">Furnished</span>' : ''}
+          <span class="badge badge-info">${property.type}</span>
+        </div>
+        <h1 style="font-size:1.75rem;margin-bottom:.25rem;">${property.title}</h1>
+        <div class="flex gap-sm text-muted mb-2"><i class="fas fa-location-dot"></i> ${property.address}, ${property.location}</div>
+        <div class="property-price" style="font-size:2rem;margin-bottom:1.5rem;">GH₵ ${property.price.toLocaleString()}<small> / month</small></div>
+
+        <!-- Landlord -->
+        <div class="landlord-card">
+          <div class="landlord-card-avatar">${landlord ? landlord.firstName[0]+landlord.lastName[0] : 'LL'}</div>
+          <div style="flex:1;">
+            <strong>${landlord ? landlord.firstName + ' ' + landlord.lastName : 'Landlord'}</strong>
+            ${landlord?.isVerified ? ' <span class="badge badge-secondary" style="font-size:.65rem;"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+            ${landlord?.companyName ? `<div class="text-muted text-sm">${landlord.companyName}</div>` : ''}
+            <div class="text-muted text-sm">Member since ${formatDate(landlord?.createdAt, true)}</div>
+            ${landlord?.rating ? `<div style="color:var(--accent);font-size:.8rem;margin-top:.25rem;">${'★'.repeat(Math.floor(landlord.rating))} <span class="text-muted">${landlord.rating}</span></div>` : ''}
+          </div>
+        </div>
+
+        <!-- Specs -->
+        <div class="card mb-3">
+          <h3 style="margin-bottom:1rem;">Property Details</h3>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;">
+            <div class="flex gap-sm"><i class="fas fa-bed text-primary"></i><div><div class="text-sm text-muted">Bedrooms</div><strong>${property.bedrooms}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-bath text-primary"></i><div><div class="text-sm text-muted">Bathrooms</div><strong>${property.bathrooms}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-utensils text-primary"></i><div><div class="text-sm text-muted">Kitchen</div><strong>${property.hasKitchen?'Yes':'No'}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-couch text-primary"></i><div><div class="text-sm text-muted">Furnished</div><strong>${property.isFurnished?'Yes':'No'}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-faucet-drip text-primary"></i><div><div class="text-sm text-muted">Water</div><strong>${property.waterSource}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-bolt text-primary"></i><div><div class="text-sm text-muted">Electricity</div><strong>${property.electricitySource}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-eye text-primary"></i><div><div class="text-sm text-muted">Views</div><strong>${property.viewsCount}</strong></div></div>
+            <div class="flex gap-sm"><i class="fas fa-calendar text-primary"></i><div><div class="text-sm text-muted">Listed</div><strong>${formatDate(property.createdAt,true)}</strong></div></div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card mb-3"><h3 style="margin-bottom:.75rem;">Description</h3><p style="color:var(--text-secondary);line-height:1.8;">${property.description}</p></div>
+
+        <!-- Amenities -->
+        ${amenities.length ? `<div class="card mb-3"><h3 style="margin-bottom:1rem;">Amenities</h3><div class="amenity-grid">${amenities.map(a => `<div class="amenity-item"><i class="fas ${a.icon}"></i>${a.name}</div>`).join('')}</div></div>` : ''}
+
+        <!-- Similar -->
+        ${similar.length ? `<div style="margin-top:2.5rem;"><h3 style="margin-bottom:1.25rem;">Similar Properties Nearby</h3><div class="grid grid-3">${similar.map(p => renderPropertyCard(p)).join('')}</div></div>` : ''}
+      </div>
+      <!-- RIGHT: INQUIRY -->
+      <div>${inquiryHtml}</div>
+    </div>
+  `;
+
+  // Inquiry form
+  const inquiryForm = document.getElementById('inquiry-form');
+  if (inquiryForm) {
+    inquiryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('inq-msg').value.trim();
+      const phone = document.getElementById('inq-phone').value.trim();
+      const email = document.getElementById('inq-email').value.trim();
+      if (!msg) { showToast('Error', 'Please enter a message.', 'error'); return; }
+      try {
+        DB.createInquiry({ propertyId: property.id, tenantId: user.id, message: msg, tenantPhone: phone, tenantEmail: email });
+        showToast('Inquiry Sent!', 'The landlord will be notified and can respond directly.', 'success');
+        inquiryForm.reset();
+      } catch (err) { showToast('Error', err.message, 'error'); }
+    });
+  }
+
+  // Save toggle
+  const saveBtn = document.getElementById('detail-save');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const saved = DB.toggleSaveProperty(user.id, property.id);
+      saveBtn.innerHTML = `<i class="fa${saved?'s':'r'} fa-heart"></i> ${saved?'Saved':'Save'}`;
+      saveBtn.className = `btn ${saved?'btn-danger':'btn-outline'} btn-sm`;
+      showToast(saved ? 'Saved!' : 'Removed', saved ? 'Added to your saved list.' : 'Removed from saved.', saved ? 'success' : 'info');
+    });
+  }
+
+  // Share
+  const shareBtn = document.getElementById('detail-share');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href).then(() => showToast('Link Copied!', 'Property link copied to clipboard.', 'success'));
+    });
+  }
+</script>
+</body>
+</html>

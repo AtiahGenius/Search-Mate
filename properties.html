@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Properties — SearchMate</title>
+  <meta name="description" content="Browse and search verified accommodation listings in Doryumu Enclave, Ghana.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="navbar-target"></div>
+<main>
+  <section class="section-sm" style="background:var(--bg-subtle);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <h1 style="font-size:1.75rem;">Search Properties</h1>
+      <p class="text-muted">Find your perfect accommodation in Doryumu Enclave</p>
+    </div>
+  </section>
+  <section class="section-sm">
+    <div class="container">
+      <div class="search-layout">
+        <!-- FILTER PANEL -->
+        <aside class="filter-panel" id="filter-panel">
+          <div class="flex-between mb-3"><h3 style="margin:0;"><i class="fas fa-sliders"></i> Filters</h3><a href="#" id="clear-filters" style="font-size:.8rem;color:var(--primary);font-weight:600;">Clear All</a></div>
+          <div class="filter-section">
+            <h4>Keyword</h4>
+            <div class="input-group"><span class="input-icon"><i class="fas fa-search"></i></span><input type="text" class="form-control" id="f-keyword" placeholder="Search listings..."></div>
+          </div>
+          <div class="filter-section">
+            <h4>Location</h4>
+            <select class="form-control" id="f-location"><option value="">All Locations</option><option>Doryumu Central</option><option>Shai Hills Area</option><option>Enclave North</option><option>Osudoku Road</option></select>
+          </div>
+          <div class="filter-section">
+            <h4>Property Type</h4>
+            <select class="form-control" id="f-type"><option value="">All Types</option><option>Single Room</option><option>Apartment</option><option>Studio</option><option>Hostel</option></select>
+          </div>
+          <div class="filter-section">
+            <h4>Price Range (GH₵)</h4>
+            <div class="two-col" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+              <input type="number" class="form-control" id="f-min" placeholder="Min" min="0">
+              <input type="number" class="form-control" id="f-max" placeholder="Max" min="0">
+            </div>
+          </div>
+          <div class="filter-section">
+            <h4>Bedrooms</h4>
+            <select class="form-control" id="f-beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select>
+          </div>
+          <div class="filter-section">
+            <h4>Furnished</h4>
+            <select class="form-control" id="f-furnished"><option value="">Any</option><option value="true">Furnished</option><option value="false">Unfurnished</option></select>
+          </div>
+          <div class="filter-section">
+            <h4>Availability</h4>
+            <select class="form-control" id="f-available"><option value="">All</option><option value="true">Available Only</option><option value="false">Occupied</option></select>
+          </div>
+          <div class="filter-section" style="border:none;">
+            <h4>Sort By</h4>
+            <select class="form-control" id="f-sort"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="price_asc">Price: Low → High</option><option value="price_desc">Price: High → Low</option><option value="views">Most Viewed</option></select>
+          </div>
+          <button class="btn btn-primary btn-block" id="apply-filters"><i class="fas fa-search"></i> Apply Filters</button>
+        </aside>
+        <!-- RESULTS -->
+        <div>
+          <div class="flex-between mb-3">
+            <div id="results-count" style="font-weight:600;"></div>
+            <button class="btn btn-ghost btn-sm" id="mobile-filter-btn" style="display:none;"><i class="fas fa-sliders"></i> Filters</button>
+          </div>
+          <div class="grid grid-3" id="results-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="footer-target"></div>
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('properties.html');
+  renderFooter();
+
+  function getFilters() {
+    return {
+      keyword: document.getElementById('f-keyword').value.trim(),
+      location: document.getElementById('f-location').value,
+      type: document.getElementById('f-type').value,
+      minPrice: document.getElementById('f-min').value,
+      maxPrice: document.getElementById('f-max').value,
+      bedrooms: document.getElementById('f-beds').value,
+      isFurnished: document.getElementById('f-furnished').value,
+      isAvailable: document.getElementById('f-available').value,
+      sortBy: document.getElementById('f-sort').value,
+    };
+  }
+
+  function loadResults() {
+    const filters = getFilters();
+    const results = DB.getProperties(filters);
+    document.getElementById('results-count').textContent = results.length + ' propert' + (results.length === 1 ? 'y' : 'ies') + ' found';
+    const grid = document.getElementById('results-grid');
+    renderPagination(grid, results, 9, (p) => renderPropertyCard(p), 'No properties match your filters.');
+    if (filters.keyword) DB.addSearchHistory(Auth.currentUser()?.id || null, filters.keyword, filters);
+  }
+
+  // Fill from URL
+  const params = getParams();
+  if (params.keyword) document.getElementById('f-keyword').value = params.keyword;
+  if (params.location) document.getElementById('f-location').value = params.location;
+  if (params.type) document.getElementById('f-type').value = params.type;
+  if (params.minPrice) document.getElementById('f-min').value = params.minPrice;
+  if (params.maxPrice) document.getElementById('f-max').value = params.maxPrice;
+
+  loadResults();
+
+  document.getElementById('apply-filters').addEventListener('click', loadResults);
+  document.getElementById('clear-filters').addEventListener('click', (e) => {
+    e.preventDefault();
+    ['f-keyword','f-min','f-max'].forEach(id => document.getElementById(id).value = '');
+    ['f-location','f-type','f-beds','f-furnished','f-available'].forEach(id => document.getElementById(id).selectedIndex = 0);
+    document.getElementById('f-sort').selectedIndex = 0;
+    loadResults();
+  });
+  // Enter key search
+  document.getElementById('f-keyword').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadResults(); });
+</script>
+</body>
+</html>

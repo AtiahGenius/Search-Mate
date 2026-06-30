@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Inquiries — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .inquiry-table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .inquiry-row {
+      border-bottom: 1px solid var(--border);
+      transition: background var(--duration) var(--ease);
+    }
+    .inquiry-row:last-child {
+      border-bottom: none;
+    }
+    .inquiry-summary {
+      display: grid;
+      grid-template-columns: 2.5fr 1fr 2fr 1.5fr auto;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      align-items: center;
+      cursor: pointer;
+    }
+    @media (max-width: 992px) {
+      .inquiry-summary {
+        grid-template-columns: 1.5fr 1fr 1.5fr auto;
+      }
+      .inq-date { display: none; }
+    }
+    @media (max-width: 768px) {
+      .inquiry-summary {
+        grid-template-columns: 1fr 1fr auto;
+      }
+      .inq-reply-preview { display: none; }
+    }
+    .inquiry-details {
+      padding: 0 1.5rem;
+      max-height: 0;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      transition: all var(--duration) var(--ease);
+    }
+    .inquiry-row.open .inquiry-details {
+      padding: 1.5rem;
+      max-height: 500px;
+      border-top: 1px solid var(--border);
+    }
+    .inquiry-row.open .inquiry-summary {
+      background: var(--primary-muted);
+    }
+    .inquiry-row.open .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform var(--duration) var(--ease);
+      color: var(--text-muted);
+    }
+    .thread-box {
+      border-left: 2px solid var(--primary);
+      padding-left: 1.25rem;
+      margin-top: 1rem;
+    }
+    .thread-msg {
+      margin-bottom: 1rem;
+    }
+    .thread-msg:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm" style="background:var(--bg-subtle); border-bottom:1px solid var(--border);">
+    <div class="container flex-between">
+      <div>
+        <h1 style="font-size:1.75rem;">My Inquiries</h1>
+        <p class="text-muted">Track your communications with property landlords</p>
+      </div>
+      <a href="properties.html" class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Search Properties</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- Filter Tabs -->
+      <div class="flex gap-sm mb-4" style="border-bottom: 1px solid var(--border); padding-bottom: .75rem;">
+        <button class="btn btn-sm btn-ghost active-tab" id="tab-all" onclick="filterInquiries('ALL')">All</button>
+        <button class="btn btn-sm btn-ghost" id="tab-pending" onclick="filterInquiries('PENDING')">Pending</button>
+        <button class="btn btn-sm btn-ghost" id="tab-responded" onclick="filterInquiries('RESPONDED')">Responded</button>
+      </div>
+
+      <div class="inquiry-table-card">
+        <!-- Table Header (hidden on mobile) -->
+        <div class="inquiry-summary" style="background: var(--bg-subtle); font-weight: 600; font-size: .875rem; border-bottom: 1px solid var(--border); cursor: default; display: grid;">
+          <div>Property</div>
+          <div>Status</div>
+          <div class="inq-reply-preview">Latest Message</div>
+          <div class="inq-date">Sent Date</div>
+          <div>Actions</div>
+        </div>
+
+        <div id="inquiry-rows-container">
+          <!-- Dynamically loaded -->
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('my-inquiries.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'TENANT') { window.location.href = 'index.html'; }
+
+  const user = Auth.currentUser();
+  let currentFilter = 'ALL';
+
+  function filterInquiries(filter) {
+    currentFilter = filter;
+    
+    // Manage tab classes
+    document.querySelectorAll('.btn-ghost').forEach(b => b.classList.remove('active-tab', 'btn-primary'));
+    
+    const activeBtn = document.getElementById('tab-' + filter.toLowerCase());
+    if (activeBtn) activeBtn.classList.add('active-tab');
+    
+    loadInquiries();
+  }
+
+  function loadInquiries() {
+    const container = document.getElementById('inquiry-rows-container');
+    let inquiries = DB.getInquiriesByTenant(user.id);
+
+    if (currentFilter === 'PENDING') {
+      inquiries = inquiries.filter(i => i.status === 'PENDING');
+    } else if (currentFilter === 'RESPONDED') {
+      inquiries = inquiries.filter(i => i.status === 'RESPONDED');
+    }
+
+    if (inquiries.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center;padding:4rem 1rem;">
+          <div style="font-size:3rem;margin-bottom:1rem;color:var(--text-muted);"><i class="far fa-envelope-open"></i></div>
+          <h3>No Inquiries Found</h3>
+          <p class="text-muted mb-3">You haven't submitted any property inquiries in this category.</p>
+          <a href="properties.html" class="btn btn-primary btn-sm">Find Accommodation</a>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = inquiries.map(inq => {
+      const property = DB.getPropertyById(inq.propertyId);
+      const landlord = DB.getUserById(property?.landlordId);
+      const latestMsg = inq.landlordReply ? inq.landlordReply : inq.message;
+      const preview = latestMsg.length > 50 ? latestMsg.substring(0, 47) + '...' : latestMsg;
+      
+      const propTitle = property ? property.title : 'Deleted Property';
+      const propImg = property && property.images && property.images[0] ? property.images[0] : 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=300&q=80';
+
+      return `
+        <div class="inquiry-row" id="row-${inq.id}">
+          <div class="inquiry-summary" onclick="toggleRow('${inq.id}')">
+            <div class="flex gap-sm align-center">
+              <img src="${propImg}" alt="${propTitle}" style="width:50px;height:40px;border-radius:var(--radius-xs);object-fit:cover;">
+              <div>
+                <strong style="display:block;font-size:.9rem;line-height:1.2;">${propTitle}</strong>
+                <span class="text-xs text-muted"><i class="fas fa-location-dot"></i> ${property ? property.location : 'N/A'}</span>
+              </div>
+            </div>
+            <div>${statusBadge(inq.status)}</div>
+            <div class="inq-reply-preview text-sm text-secondary">${preview}</div>
+            <div class="inq-date text-sm text-muted">${formatDate(inq.createdAt, true)}</div>
+            <div class="flex gap-xs" onclick="event.stopPropagation()">
+              <button class="btn btn-ghost btn-sm btn-icon" onclick="toggleRow('${inq.id}')" title="Expand thread"><i class="fas fa-chevron-down chevron-icon"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon text-danger" onclick="confirmDelete('${inq.id}')" title="Delete inquiry"><i class="far fa-trash-alt"></i></button>
+            </div>
+          </div>
+          
+          <div class="inquiry-details">
+            <h4 style="border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-bottom:1rem;">Inquiry Thread</h4>
+            
+            <div class="thread-box">
+              <div class="thread-msg">
+                <div class="flex-between text-xs mb-1">
+                  <strong><i class="fas fa-user"></i> You (Tenant)</strong>
+                  <span class="text-muted">${formatDate(inq.createdAt)}</span>
+                </div>
+                <div class="card p-3 text-sm" style="background:#fff;">
+                  ${inq.message}
+                </div>
+              </div>
+
+              ${inq.landlordReply ? `
+                <div class="thread-msg">
+                  <div class="flex-between text-xs mb-1">
+                    <strong><i class="fas fa-house-chimney-user"></i> Landlord (${landlord ? landlord.firstName + ' ' + landlord.lastName : 'Host'})</strong>
+                    <span class="text-muted">${formatDate(inq.repliedAt)}</span>
+                  </div>
+                  <div class="card p-3 text-sm" style="background:var(--secondary-light); border-color:var(--secondary);">
+                    ${inq.landlordReply}
+                  </div>
+                </div>
+              ` : `
+                <div style="padding:1rem;background:var(--bg-card);border-radius:var(--radius-md);border:1px dashed var(--border);margin-top:1.5rem;" class="text-center text-sm text-muted">
+                  <i class="fas fa-spinner fa-spin mr-1"></i> Awaiting reply from the landlord.
+                </div>
+              `}
+            </div>
+
+            ${property ? `
+              <div style="margin-top:1.5rem;text-align:right;">
+                <a href="property-detail.html?id=${property.id}" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i> View Listing Details</a>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleRow(id) {
+    const row = document.getElementById('row-' + id);
+    const isOpen = row.classList.contains('open');
+    
+    // Close other open rows
+    document.querySelectorAll('.inquiry-row').forEach(r => r.classList.remove('open'));
+    
+    if (!isOpen) {
+      row.classList.add('open');
+    }
+  }
+
+  function confirmDelete(id) {
+    confirm(
+      'Delete Inquiry?',
+      'Are you sure you want to permanently delete this inquiry? This action cannot be undone and will delete the conversation thread.',
+      () => {
+        try {
+          DB.deleteInquiry(id);
+          showToast('Deleted', 'Inquiry was successfully deleted.', 'success');
+          loadInquiries();
+        } catch (err) {
+          showToast('Error', err.message, 'error');
+        }
+      },
+      'danger'
+    );
+  }
+
+  // Initial load
+  filterInquiries('ALL');
+</script>
+</body>
+</html>

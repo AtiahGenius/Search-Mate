@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Inquiries — SearchMate Landlord</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: .95rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all var(--duration) var(--ease);
+      margin-bottom: .25rem;
+    }
+    .sidebar-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .sidebar-link.active {
+      background: var(--primary-muted);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-title {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 1.5rem 0 .5rem 1rem;
+    }
+    .inquiry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+      transition: all var(--duration) var(--ease);
+    }
+    .inquiry-card.pending {
+      border-left: 4px solid var(--accent);
+    }
+    .inquiry-card.responded {
+      border-left: 4px solid var(--secondary);
+    }
+    .tenant-info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: .85rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: .75rem 1rem;
+      border-radius: var(--radius-md);
+      margin-top: .75rem;
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div class="user-avatar" style="width:64px; height:64px; font-size:1.25rem; margin:0 auto .75rem;" id="sidebar-avatar">G</div>
+            <strong id="sidebar-name">Guest Landlord</strong>
+            <div class="mt-1">
+              <span class="badge badge-secondary" id="sidebar-role"><i class="fas fa-house-chimney"></i> Landlord</span>
+              <span id="verified-badge" style="display:none;" title="Verified Landlord"><i class="fas fa-circle-check text-primary"></i></span>
+            </div>
+          </div>
+          <div class="sidebar-title">Management</div>
+          <a href="landlord-dashboard.html" class="sidebar-link"><i class="fas fa-gauge-high"></i> Dashboard</a>
+          <a href="my-properties.html" class="sidebar-link"><i class="fas fa-house-user"></i> My Listings</a>
+          <a href="add-property.html" class="sidebar-link"><i class="fas fa-circle-plus"></i> Add Property</a>
+          <a href="inquiries.html" class="sidebar-link active"><i class="fas fa-envelope-open-text"></i> Inquiries <span id="sidebar-inq-count" class="badge badge-accent ml-auto" style="display:none;">0</span></a>
+          <div class="sidebar-title">Profile</div>
+          <a href="profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i> My Profile</a>
+          <button class="sidebar-link w-full text-left" onclick="Auth.logout(); window.location.href='index.html';" style="background:none; border:none; cursor:pointer;"><i class="fas fa-sign-out-alt text-danger"></i> Sign Out</button>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div id="dash-main">
+          <!-- HEADER -->
+          <div class="flex-between mb-4">
+            <div>
+              <h2>Property Inquiries</h2>
+              <p class="text-muted">Review messages and send replies to prospective tenants</p>
+            </div>
+          </div>
+
+          <!-- TABS -->
+          <div class="flex-between mb-4 pb-2" style="border-bottom:1px solid var(--border);">
+            <div class="flex gap-sm">
+              <button class="btn btn-sm btn-ghost active-tab" id="tab-all" onclick="filterInquiries('ALL')">All</button>
+              <button class="btn btn-sm btn-ghost" id="tab-pending" onclick="filterInquiries('PENDING')">Pending</button>
+              <button class="btn btn-sm btn-ghost" id="tab-responded" onclick="filterInquiries('RESPONDED')">Responded</button>
+            </div>
+            <span class="text-xs text-muted font-semibold" id="inq-count-badge">0 inquiries</span>
+          </div>
+
+          <!-- INQUIRIES LIST -->
+          <div id="inquiries-container">
+            <!-- Dynamic list cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('inquiries.html');
+  renderFooter();
+
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'LANDLORD') { window.location.href = 'index.html'; }
+
+  const landlord = Auth.currentUser();
+  let currentFilter = 'ALL';
+
+  // Sidebar info
+  document.getElementById('sidebar-avatar').innerText = Auth.getInitials();
+  document.getElementById('sidebar-name').innerText = Auth.getFullName();
+  if (landlord.isVerified) {
+    document.getElementById('verified-badge').style.display = 'inline';
+  }
+
+  loadInquiries();
+
+  function filterInquiries(status) {
+    currentFilter = status;
+    document.querySelectorAll('.btn-ghost').forEach(b => b.classList.remove('active-tab'));
+    document.getElementById('tab-' + status.toLowerCase()).classList.add('active-tab');
+    loadInquiries();
+  }
+
+  function loadInquiries() {
+    const container = document.getElementById('inquiries-container');
+    const myInquiries = DB.getInquiriesByLandlord(landlord.id);
+    const pendingInquiries = myInquiries.filter(i => i.status === 'PENDING');
+
+    // Update Sidebar unread counter
+    const sidebarCount = document.getElementById('sidebar-inq-count');
+    if (pendingInquiries.length > 0) {
+      sidebarCount.innerText = pendingInquiries.length;
+      sidebarCount.style.display = 'inline-block';
+    } else {
+      sidebarCount.style.display = 'none';
+    }
+
+    let filtered = myInquiries;
+    if (currentFilter === 'PENDING') {
+      filtered = myInquiries.filter(i => i.status === 'PENDING');
+    } else if (currentFilter === 'RESPONDED') {
+      filtered = myInquiries.filter(i => i.status === 'RESPONDED');
+    }
+
+    document.getElementById('inq-count-badge').innerText = `${filtered.length} inquiries found`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="card p-5 text-center">
+          <div style="font-size:3rem;margin-bottom:1rem;color:var(--text-muted);"><i class="far fa-envelope"></i></div>
+          <h3>No Inquiries Found</h3>
+          <p class="text-muted">There are no property inquiry messages matching this filter.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(inq => {
+      const prop = DB.getPropertyById(inq.propertyId);
+      const tenant = DB.getUserById(inq.tenantId);
+      const classType = inq.status.toLowerCase();
+      const propImg = prop && prop.images && prop.images[0] ? prop.images[0] : 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=300&q=80';
+      const propTitle = prop ? prop.title : 'Deleted Property';
+
+      return `
+        <div class="inquiry-card ${classType}" id="inq-${inq.id}">
+          <div class="flex-between align-center mb-3">
+            <div class="flex gap-sm align-center">
+              <img src="${propImg}" alt="${propTitle}" style="width:48px;height:36px;object-fit:cover;border-radius:var(--radius-xs);">
+              <div>
+                <strong style="font-size:.95rem;">${propTitle}</strong>
+                <span class="text-xs text-muted block"><i class="fas fa-location-dot"></i> ${prop ? prop.location : 'N/A'}</span>
+              </div>
+            </div>
+            <div class="flex gap-sm align-center">
+              <span class="text-xs text-muted">${formatDate(inq.createdAt, true)}</span>
+              ${statusBadge(inq.status)}
+            </div>
+          </div>
+
+          <div style="background:var(--bg-subtle);padding:1rem;border-radius:var(--radius-md);margin-bottom:1rem;font-size:.9rem;">
+            <p><strong>Tenant Message:</strong></p>
+            <p class="text-secondary mt-1">${inq.message}</p>
+          </div>
+
+          <div class="tenant-info-bar">
+            <span><strong>Tenant:</strong> ${tenant ? tenant.firstName + ' ' + tenant.lastName : 'Unknown'}</span>
+            <span><strong>Email:</strong> <a href="mailto:${tenant ? tenant.email : ''}" style="color:var(--primary);">${tenant ? tenant.email : 'N/A'}</a></span>
+            <span><strong>Phone:</strong> <a href="tel:${tenant ? tenant.phone : ''}" style="color:var(--primary);">${tenant ? tenant.phone : 'N/A'}</a></span>
+          </div>
+
+          <!-- REPLY THREAD / FORM -->
+          <div style="margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+            ${inq.status === 'PENDING' ? `
+              <div class="form-group mb-3">
+                <label for="reply-text-${inq.id}" class="form-label font-semibold">Write your reply</label>
+                <textarea id="reply-text-${inq.id}" class="form-control" rows="3" placeholder="Enter contact instructions, pricing details, or viewing schedules..."></textarea>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="sendReply('${inq.id}')"><i class="fas fa-paper-plane mr-1"></i> Send Reply</button>
+            ` : `
+              <div class="card p-3 text-sm" style="background:var(--secondary-light);border-color:var(--secondary);">
+                <div class="flex-between mb-1 text-xs text-muted">
+                  <strong><i class="fas fa-reply"></i> Your Reply:</strong>
+                  <span>Replied on ${formatDate(inq.repliedAt)}</span>
+                </div>
+                <p class="text-secondary mt-1">${inq.landlordReply}</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.sendReply = (id) => {
+    const text = document.getElementById('reply-text-' + id).value.trim();
+    if (!text) {
+      showToast('Error', 'Reply message cannot be empty.', 'error');
+      return;
+    }
+
+    try {
+      DB.replyInquiry(id, text, landlord.id);
+      showToast('Reply Sent', 'Your answer has been sent to the tenant.', 'success');
+      loadInquiries();
+    } catch (err) {
+      showToast('Error', err.message, 'error');
+    }
+  };
+</script>
+</body>
+</html>

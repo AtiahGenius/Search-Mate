@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Properties — SearchMate</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="navbar-target"></div>
+<main>
+  <section class="section-sm" style="background:var(--bg-subtle);border-bottom:1px solid var(--border);">
+    <div class="container flex-between">
+      <div><h1 style="font-size:1.75rem;">Saved Properties</h1><p class="text-muted">Your bookmarked listings</p></div>
+      <div id="saved-actions"></div>
+    </div>
+  </section>
+  <section class="section-sm"><div class="container"><div class="grid grid-3" id="saved-grid"></div></div></section>
+</main>
+<div id="footer-target"></div>
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('saved-properties.html');
+  renderFooter();
+  if (!Auth.requireAuth()) {}
+  if (Auth.getRole() !== 'TENANT') { window.location.href = 'index.html'; }
+  const user = Auth.currentUser();
+
+  function loadSaved() {
+    const saved = DB.getSavedProperties(user.id);
+    const grid = document.getElementById('saved-grid');
+    document.getElementById('saved-actions').innerHTML = saved.length > 0 ? `<span class="badge badge-primary" style="font-size:.8rem;margin-right:.75rem;">${saved.length} saved</span><button class="btn btn-danger btn-sm" onclick="clearAll()"><i class="fas fa-trash"></i> Clear All</button>` : '';
+    if (saved.length === 0) {
+      grid.innerHTML = `<div style="text-align:center;padding:4rem 1rem;grid-column:1/-1;">
+        <div style="font-size:3rem;margin-bottom:1rem;color:var(--text-muted);"><i class="far fa-heart"></i></div>
+        <h3>No Saved Properties</h3>
+        <p class="text-muted mb-3">Start browsing and save the listings you love.</p>
+        <a href="properties.html" class="btn btn-primary"><i class="fas fa-search"></i> Browse Properties</a></div>`;
+    } else {
+      grid.innerHTML = saved.map(p => renderPropertyCard(p)).join('');
+    }
+  }
+
+  window.clearAll = function() {
+    confirm('Clear All Saved?', 'This will remove all properties from your saved list.', () => {
+      const saved = DB.getSavedProperties(user.id);
+      saved.forEach(p => DB.toggleSaveProperty(user.id, p.id));
+      loadSaved();
+      showToast('Cleared', 'All saved properties removed.', 'info');
+    });
+  };
+
+  loadSaved();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SearchMate — Find Your Perfect Home in Doryumu Enclave, Ghana</title>
+  <meta name="description" content="SearchMate is Doryumu Enclave's premier digital platform for finding quality, affordable accommodation. Browse verified listings, contact landlords, and move in.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="navbar-target"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="container hero-content">
+      <div class="hero-eyebrow animate-up">🇬🇭 Ghana's Finest Enclave Platform</div>
+      <h1 class="animate-up delay-1">Find Your Perfect Home<br>in <span class="gradient-text">Doryumu Enclave</span></h1>
+      <p class="animate-up delay-2">Discover quality, affordable accommodation across Doryumu's finest locations. Browse verified listings, connect with trusted landlords, and move in with confidence.</p>
+      <div class="search-bar animate-up delay-3">
+        <form id="hero-search" class="search-bar-grid" autocomplete="off">
+          <div class="search-field">
+            <label for="hero-keyword">Keyword</label>
+            <input type="text" id="hero-keyword" placeholder="e.g. Studio, 2 Bedroom...">
+          </div>
+          <div class="search-field">
+            <label for="hero-location">Location</label>
+            <select id="hero-location">
+              <option value="">All Locations</option>
+              <option>Doryumu Central</option>
+              <option>Shai Hills Area</option>
+              <option>Enclave North</option>
+              <option>Osudoku Road</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label for="hero-type">Type</label>
+            <select id="hero-type">
+              <option value="">All Types</option>
+              <option>Single Room</option>
+              <option>Apartment</option>
+              <option>Studio</option>
+              <option>Hostel</option>
+            </select>
+          </div>
+          <div class="search-field" style="border:none;display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%"><i class="fas fa-search"></i> Search</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="stat-item"><div class="stat-num" data-target="150">0</div><div class="stat-label">Verified Listings</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="500">0</div><div class="stat-label">Happy Tenants</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="50">0</div><div class="stat-label">Trusted Landlords</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="4.9" data-decimal="true">0</div><div class="stat-label">Platform Rating ⭐</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED LISTINGS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head text-center" style="max-width:600px;margin:0 auto 3rem;">
+        <div class="eyebrow">Featured Properties</div>
+        <h2>Handpicked Listings for You</h2>
+        <p>Explore our curated selection of the best available properties across Doryumu Enclave.</p>
+      </div>
+      <div class="grid grid-3" id="featured-grid"></div>
+      <div class="text-center" style="margin-top:2.5rem;">
+        <a href="properties.html" class="btn btn-outline btn-lg"><i class="fas fa-th-large"></i> Browse All Listings</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section class="section" style="background:var(--bg-subtle);">
+    <div class="container">
+      <div class="section-head text-center" style="max-width:600px;margin:0 auto 3rem;">
+        <div class="eyebrow">Explore Areas</div>
+        <h2>Popular Locations</h2>
+        <p>Browse properties by the top neighborhoods in Doryumu Enclave.</p>
+      </div>
+      <div class="grid grid-4" id="locations-grid">
+        <a href="properties.html?location=Doryumu+Central" class="location-card" data-animate="animate-up">
+          <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=600&q=80" alt="Doryumu Central">
+          <div class="location-card-overlay"></div>
+          <div class="location-card-info"><h3>Doryumu Central</h3><p id="loc-central-count"></p></div>
+        </a>
+        <a href="properties.html?location=Shai+Hills+Area" class="location-card" data-animate="animate-up delay-1">
+          <img src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=600&q=80" alt="Shai Hills Area">
+          <div class="location-card-overlay"></div>
+          <div class="location-card-info"><h3>Shai Hills Area</h3><p id="loc-shai-count"></p></div>
+        </a>
+        <a href="properties.html?location=Enclave+North" class="location-card" data-animate="animate-up delay-2">
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=600&q=80" alt="Enclave North">
+          <div class="location-card-overlay"></div>
+          <div class="location-card-info"><h3>Enclave North</h3><p id="loc-north-count"></p></div>
+        </a>
+        <a href="properties.html?location=Osudoku+Road" class="location-card" data-animate="animate-up delay-3">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80" alt="Osudoku Road">
+          <div class="location-card-overlay"></div>
+          <div class="location-card-info"><h3>Osudoku Road</h3><p id="loc-osudoku-count"></p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head text-center" style="max-width:600px;margin:0 auto 3rem;">
+        <div class="eyebrow">Simple Process</div>
+        <h2>How SearchMate Works</h2>
+        <p>Finding your next home is as easy as 1-2-3.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card step-card" data-animate="animate-up"><div class="step-num">1</div><h3>Register & Search</h3><p>Create your free account and browse hundreds of verified accommodation listings across Doryumu Enclave.</p></div>
+        <div class="card step-card" data-animate="animate-up delay-1"><div class="step-num">2</div><h3>Contact Landlord</h3><p>Send an inquiry directly to the property owner. Get quick responses with full contact details and pricing.</p></div>
+        <div class="card step-card" data-animate="animate-up delay-2"><div class="step-num">3</div><h3>Move In</h3><p>Arrange a viewing, finalize the agreement, and settle into your new home with complete peace of mind.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" style="background:var(--bg-subtle);">
+    <div class="container">
+      <div class="section-head text-center" style="max-width:600px;margin:0 auto 3rem;">
+        <div class="eyebrow">Testimonials</div>
+        <h2>What Our Users Say</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card testimonial-card" data-animate="animate-up">
+          <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p class="testimonial-text">"SearchMate saved me weeks of walking around Doryumu asking random people about rooms. I found a perfect self-contain within two days!"</p>
+          <div class="testimonial-author"><div class="testimonial-avatar">KA</div><div><strong>Kofi Annan</strong><br><span class="text-muted text-sm">Tenant, Doryumu Central</span></div></div>
+        </div>
+        <div class="card testimonial-card" data-animate="animate-up delay-1">
+          <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p class="testimonial-text">"As a landlord, I used to rely on word of mouth. Since listing on SearchMate, my properties get booked within a week of posting!"</p>
+          <div class="testimonial-author"><div class="testimonial-avatar" style="background:linear-gradient(135deg,#10b981,#059669);">KM</div><div><strong>Kwame Mensah</strong><br><span class="text-muted text-sm">Landlord, Shai Hills</span></div></div>
+        </div>
+        <div class="card testimonial-card" data-animate="animate-up delay-2">
+          <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i></div>
+          <p class="testimonial-text">"The inquiry system is brilliant. I sent a message and got a reply within hours. The whole process was transparent and stress-free."</p>
+          <div class="testimonial-author"><div class="testimonial-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);">EA</div><div><strong>Esi Addison</strong><br><span class="text-muted text-sm">Tenant, Enclave North</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background:linear-gradient(135deg,#1d4ed8 0%,#7c3aed 50%,#059669 100%);color:#fff;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px;"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <h2 style="color:#fff;margin-bottom:1rem;font-size:2.25rem;">Own a Property in Doryumu Enclave?</h2>
+      <p style="max-width:540px;margin:0 auto 2rem;opacity:.9;font-size:1.0625rem;">List your accommodation on SearchMate and reach hundreds of verified tenants actively searching for quality housing.</p>
+      <a href="register.html?role=landlord" class="btn btn-lg" style="background:#fff;color:#1d4ed8;font-weight:700;"><i class="fas fa-plus-circle"></i> List Your Property — It's Free</a>
+    </div>
+  </section>
+</main>
+
+<div id="footer-target"></div>
+
+<script src="database.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  renderNavbar('index.html');
+  renderFooter();
+
+  // Stat counter animation
+  const statNums = document.querySelectorAll('.stat-num[data-target]');
+  const animateCounter = (el) => {
+    const target = parseFloat(el.dataset.target);
+    const isDecimal = el.dataset.decimal === 'true';
+    const duration = 2000;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const val = eased * target;
+      el.textContent = isDecimal ? val.toFixed(1) : Math.floor(val) + '+';
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const statObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); statObserver.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  statNums.forEach(el => statObserver.observe(el));
+
+  // Featured listings
+  const featured = DB.getProperties({ isAvailable: true }).slice(0, 6);
+  document.getElementById('featured-grid').innerHTML = featured.map(p => renderPropertyCard(p)).join('');
+
+  // Location counts
+  const allProps = DB.getProperties();
+  document.getElementById('loc-central-count').textContent = allProps.filter(p => p.location === 'Doryumu Central').length + ' properties';
+  document.getElementById('loc-shai-count').textContent = allProps.filter(p => p.location === 'Shai Hills Area').length + ' properties';
+  document.getElementById('loc-north-count').textContent = allProps.filter(p => p.location === 'Enclave North').length + ' properties';
+  document.getElementById('loc-osudoku-count').textContent = allProps.filter(p => p.location === 'Osudoku Road').length + ' properties';
+
+  // Search form
+  document.getElementById('hero-search').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kw = document.getElementById('hero-keyword').value.trim();
+    const loc = document.getElementById('hero-location').value;
+    const type = document.getElementById('hero-type').value;
+    const params = new URLSearchParams();
+    if (kw) params.set('keyword', kw);
+    if (loc) params.set('location', loc);
+    if (type) params.set('type', type);
+    window.location.href = 'properties.html' + (params.toString() ? '?' + params : '');
+  });
+</script>
+</body>
+</html>
